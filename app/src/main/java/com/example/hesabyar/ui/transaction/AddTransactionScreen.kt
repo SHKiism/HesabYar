@@ -87,6 +87,7 @@ fun AddTransactionContent(
         modifier = Modifier
             .fillMaxSize()
             .padding(paddingValues)
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
