@@ -1,5 +1,7 @@
 package com.example.hesabyar.ui.stats
 
+import androidx.compose.ui.graphics.Color
+
 class StatsContract {
     sealed class Intent {
         object LoadStats : Intent()
@@ -8,6 +10,7 @@ class StatsContract {
     data class State(
         val totalIncome: Double = 0.0,
         val totalExpense: Double = 0.0,
+        val totalBalance: Double = 0.0,
         val categoryBreakdown: List<CategoryStat> = emptyList(),
         val isLoading: Boolean = false
     )
@@ -16,6 +19,7 @@ class StatsContract {
         val categoryName: String,
         val amount: Double,
         val percentage: Float,
+        val color: Color,
         val limit: Double = 1000.0 // Hardcoded for now
     )
 

@@ -41,9 +41,11 @@
     <string name="label_income_caps">درآمد</string>
     <string name="label_spent_caps">هزینه</string>
     <string name="label_total_spent_caps">مجموع هزینه</string>
+    <string name="label_balance_caps">تراز</string>
     <string name="category_breakdown_title">تفکیک دسته‌بندی‌ها</string>
     <string name="no_expense_data">داده‌ای برای نمایش هزینه وجود ندارد.</string>
     <string name="percentage_of_budget">%1$d%% از بودجه</string>
+    <string name="percentage_of_total">%1$d%% از کل</string>
     <string name="label_limit">سقف: %1$s</string>
 
     <!-- Profile -->

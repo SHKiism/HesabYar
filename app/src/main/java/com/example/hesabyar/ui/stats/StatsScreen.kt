@@ -13,8 +13,6 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -113,19 +111,35 @@ fun StatsContent(state: StatsContract.State, paddingValues: PaddingValues) {
             )
         }
 
-        // Donut Chart
+        // Animated Pie Chart (Donut)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(200.dp),
+                .height(240.dp),
             contentAlignment = Alignment.Center
         ) {
-            DonutChart(
-                modifier = Modifier.size(160.dp),
-                progress = 1f, // Simplified
-                centerText = "$${state.totalExpense}",
-                label = stringResource(R.string.label_total_spent_caps)
+            val chartData = state.categoryBreakdown.map { 
+                PieChartData(it.categoryName, it.amount.toFloat(), it.color)
+            }
+            
+            PieChart(
+                data = chartData,
+                modifier = Modifier.size(180.dp),
+                strokeWidth = 50f
             )
+
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    stringResource(R.string.label_balance_caps),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    "$${state.totalBalance}",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
 
         // Category Breakdown
@@ -167,42 +181,6 @@ fun SummaryCard(
 }
 
 @Composable
-fun DonutChart(
-    modifier: Modifier = Modifier,
-    progress: Float,
-    centerText: String,
-    label: String
-) {
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            drawCircle(
-                color = Color(0xFFE7E2D8),
-                style = Stroke(width = 40f)
-            )
-            drawArc(
-                color = Color(0xFF0D631B),
-                startAngle = -90f,
-                sweepAngle = 360 * progress,
-                useCenter = false,
-                style = Stroke(width = 40f, cap = StrokeCap.Round)
-            )
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                centerText,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-        }
-    }
-}
-
-@Composable
 fun CategoryBreakdown(breakdown: List<StatsContract.CategoryStat>) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(stringResource(R.string.category_breakdown_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -215,7 +193,8 @@ fun CategoryBreakdown(breakdown: List<StatsContract.CategoryStat>) {
                     amount = "$${item.amount}",
                     progress = item.percentage,
                     limit = "$${item.limit}",
-                    icon = Icons.Default.Category
+                    icon = Icons.Default.Category,
+                    color = item.color
                 )
             }
         }
@@ -223,7 +202,14 @@ fun CategoryBreakdown(breakdown: List<StatsContract.CategoryStat>) {
 }
 
 @Composable
-fun CategoryItem(name: String, amount: String, progress: Float, limit: String, icon: ImageVector) {
+fun CategoryItem(
+    name: String, 
+    amount: String, 
+    progress: Float, 
+    limit: String, 
+    icon: ImageVector,
+    color: Color
+) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = Color(0xFFE6F6FF),
@@ -236,28 +222,27 @@ fun CategoryItem(name: String, amount: String, progress: Float, limit: String, i
         ) {
             Surface(
                 modifier = Modifier.size(48.dp),
-                color = Color(0xFFDBF1FE),
+                color = color.copy(alpha = 0.1f),
                 shape = CircleShape
             ) {
-                Icon(icon, contentDescription = null, modifier = Modifier.padding(12.dp), tint = Color(0xFF0D631B))
+                Icon(icon, contentDescription = null, modifier = Modifier.padding(12.dp), tint = color)
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-                    Text(amount, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                    Text(amount, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = color)
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 LinearProgressIndicator(
                     progress = { progress },
                     modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
-                    color = Color(0xFFABF4AC),
+                    color = color,
                     trackColor = Color(0xFFDBF1FE)
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(R.string.percentage_of_budget, (progress * 100).toInt()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(stringResource(R.string.label_limit, limit), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.percentage_of_total, (progress * 100).toInt()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

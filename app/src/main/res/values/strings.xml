@@ -41,9 +41,11 @@
     <string name="label_income_caps">INCOME</string>
     <string name="label_spent_caps">SPENT</string>
     <string name="label_total_spent_caps">TOTAL SPENT</string>
+    <string name="label_balance_caps">BALANCE</string>
     <string name="category_breakdown_title">Category Breakdown</string>
     <string name="no_expense_data">No expense data available.</string>
     <string name="percentage_of_budget">%1$d%% of budget</string>
+    <string name="percentage_of_total">%1$d%% of total</string>
     <string name="label_limit">Limit: %1$s</string>
 
     <!-- Profile -->

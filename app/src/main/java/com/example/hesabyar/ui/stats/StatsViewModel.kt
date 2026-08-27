@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.Color
 import javax.inject.Inject
 
 @HiltViewModel
@@ -20,6 +21,9 @@ class StatsViewModel @Inject constructor(
     private val financeRepository: FinanceRepository,
     private val preferenceManager: PreferenceManager
 ) : ViewModel() {
+
+    private val expenseColor = Color(0xFFBA1A1A)
+    private val incomeColor = Color(0xFF2E7D32)
 
     private val _state = MutableStateFlow(StatsContract.State())
     val state: StateFlow<StatsContract.State> = _state.asStateFlow()
@@ -51,22 +55,44 @@ class StatsViewModel @Inject constructor(
                 ) { income, expense, transactions, categories ->
                     val totalIncome = income ?: 0.0
                     val totalExpense = expense ?: 0.0
+                    val totalVolume = totalIncome + totalExpense
                     
-                    val breakdown = categories.map { category ->
-                        val categoryAmount = transactions
+                    val breakdown = categories.flatMap { category ->
+                        val categoryExpense = transactions
                             .filter { it.categoryId == category.id && it.type == "Expense" }
                             .sumOf { it.amount }
                         
-                        StatsContract.CategoryStat(
-                            categoryName = category.name,
-                            amount = categoryAmount,
-                            percentage = if (totalExpense > 0) (categoryAmount / totalExpense).toFloat() else 0f
-                        )
-                    }.filter { it.amount > 0 }
+                        val categoryIncome = transactions
+                            .filter { it.categoryId == category.id && it.type == "Income" }
+                            .sumOf { it.amount }
+
+                        val stats = mutableListOf<StatsContract.CategoryStat>()
+                        
+                        if (categoryExpense > 0) {
+                            stats.add(StatsContract.CategoryStat(
+                                categoryName = category.name,
+                                amount = categoryExpense,
+                                percentage = if (totalVolume > 0) (categoryExpense / totalVolume).toFloat() else 0f,
+                                color = expenseColor
+                            ))
+                        }
+                        
+                        if (categoryIncome > 0) {
+                            stats.add(StatsContract.CategoryStat(
+                                categoryName = "${category.name} (Income)",
+                                amount = categoryIncome,
+                                percentage = if (totalVolume > 0) (categoryIncome / totalVolume).toFloat() else 0f,
+                                color = incomeColor
+                            ))
+                        }
+                        
+                        stats
+                    }.sortedByDescending { it.amount }
 
                     StatsContract.State(
                         totalIncome = totalIncome,
                         totalExpense = totalExpense,
+                        totalBalance = totalIncome - totalExpense,
                         categoryBreakdown = breakdown,
                         isLoading = false
                     )
