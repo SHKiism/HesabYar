@@ -2,6 +2,7 @@ package com.example.hesabyar.ui.transaction
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.hesabyar.data.local.prefs.PreferenceManager
 import com.example.hesabyar.data.repository.FinanceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -14,7 +15,10 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class TransactionDetailViewModel @Inject constructor(private val financeRepository: FinanceRepository) : ViewModel() {
+class TransactionDetailViewModel @Inject constructor(
+    private val financeRepository: FinanceRepository,
+    private val preferenceManager: PreferenceManager
+) : ViewModel() {
 
     private val _state = MutableStateFlow(TransactionDetailContract.State())
     val state: StateFlow<TransactionDetailContract.State> = _state.asStateFlow()
@@ -33,7 +37,8 @@ class TransactionDetailViewModel @Inject constructor(private val financeReposito
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
             try {
-                val transaction = financeRepository.getTransactionById(id)
+                val userId = preferenceManager.getLoggedInUserId()
+                val transaction = financeRepository.getTransactionById(id, userId)
                 if (transaction != null) {
                     val category = financeRepository.getCategoryById(transaction.categoryId)
                     _state.value = _state.value.copy(

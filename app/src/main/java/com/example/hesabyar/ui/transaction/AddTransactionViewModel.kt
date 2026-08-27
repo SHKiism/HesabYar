@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.hesabyar.R
 import com.example.hesabyar.data.local.entity.Category
 import com.example.hesabyar.data.local.entity.Transaction
+import com.example.hesabyar.data.local.prefs.PreferenceManager
 import com.example.hesabyar.data.repository.FinanceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -21,6 +22,7 @@ import javax.inject.Inject
 @HiltViewModel
 class AddTransactionViewModel @Inject constructor(
     private val financeRepository: FinanceRepository,
+    private val preferenceManager: PreferenceManager,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -90,7 +92,8 @@ class AddTransactionViewModel @Inject constructor(
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
             try {
-                val transaction = financeRepository.getTransactionById(id)
+                val userId = preferenceManager.getLoggedInUserId()
+                val transaction = financeRepository.getTransactionById(id, userId)
                 if (transaction != null) {
                     _state.value = _state.value.copy(
                         transactionId = transaction.id,
@@ -134,8 +137,10 @@ class AddTransactionViewModel @Inject constructor(
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
             try {
+                val userId = preferenceManager.getLoggedInUserId()
                 val transaction = Transaction(
                     id = _state.value.transactionId ?: 0,
+                    userId = userId,
                     title = title,
                     amount = amount,
                     categoryId = categoryId,

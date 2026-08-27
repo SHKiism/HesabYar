@@ -2,6 +2,7 @@ package com.example.hesabyar.ui.stats
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.hesabyar.data.local.prefs.PreferenceManager
 import com.example.hesabyar.data.repository.FinanceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -15,7 +16,10 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class StatsViewModel @Inject constructor(private val financeRepository: FinanceRepository) : ViewModel() {
+class StatsViewModel @Inject constructor(
+    private val financeRepository: FinanceRepository,
+    private val preferenceManager: PreferenceManager
+) : ViewModel() {
 
     private val _state = MutableStateFlow(StatsContract.State())
     val state: StateFlow<StatsContract.State> = _state.asStateFlow()
@@ -38,10 +42,11 @@ class StatsViewModel @Inject constructor(private val financeRepository: FinanceR
             _state.value = _state.value.copy(isLoading = true)
             
             try {
+                val userId = preferenceManager.getLoggedInUserId()
                 combine(
-                    financeRepository.getOverallTotalIncome(),
-                    financeRepository.getOverallTotalExpense(),
-                    financeRepository.getAllTransactions(),
+                    financeRepository.getOverallTotalIncome(userId),
+                    financeRepository.getOverallTotalExpense(userId),
+                    financeRepository.getAllTransactions(userId),
                     financeRepository.getAllActiveCategories()
                 ) { income, expense, transactions, categories ->
                     val totalIncome = income ?: 0.0

@@ -2,6 +2,7 @@ package com.example.hesabyar.ui.history
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.hesabyar.data.local.prefs.PreferenceManager
 import com.example.hesabyar.data.repository.FinanceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -15,7 +16,10 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class HistoryViewModel @Inject constructor(private val financeRepository: FinanceRepository) : ViewModel() {
+class HistoryViewModel @Inject constructor(
+    private val financeRepository: FinanceRepository,
+    private val preferenceManager: PreferenceManager
+) : ViewModel() {
 
     private val _state = MutableStateFlow(HistoryContract.State())
     val state: StateFlow<HistoryContract.State> = _state.asStateFlow()
@@ -60,12 +64,13 @@ class HistoryViewModel @Inject constructor(private val financeRepository: Financ
             _state.value = _state.value.copy(isLoading = true)
             
             try {
+                val userId = preferenceManager.getLoggedInUserId()
                 val transactionsFlow = if (_state.value.searchQuery.isNotBlank()) {
-                    financeRepository.searchTransactions(_state.value.searchQuery)
+                    financeRepository.searchTransactions(userId, _state.value.searchQuery)
                 } else if (_state.value.selectedCategoryId != null) {
-                    financeRepository.getTransactionsByCategory(_state.value.selectedCategoryId!!)
+                    financeRepository.getTransactionsByCategory(userId, _state.value.selectedCategoryId!!)
                 } else {
-                    financeRepository.getAllTransactions()
+                    financeRepository.getAllTransactions(userId)
                 }
 
                 combine(

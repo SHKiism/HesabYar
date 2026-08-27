@@ -21,16 +21,16 @@ class FinanceRepository @Inject constructor(
     suspend fun getAllCategoriesOnce(): List<Category> = categoryDao.getAllCategoriesOnce()
 
     // Transactions
-    fun getAllTransactions(): Flow<List<Transaction>> = transactionDao.getAllTransactions()
-    fun searchTransactions(query: String): Flow<List<Transaction>> = transactionDao.searchTransactions(query)
-    fun getTransactionsByCategory(categoryId: Long): Flow<List<Transaction>> = transactionDao.getTransactionsByCategory(categoryId)
+    fun getAllTransactions(userId: Long): Flow<List<Transaction>> = transactionDao.getAllTransactions(userId)
+    fun searchTransactions(userId: Long, query: String): Flow<List<Transaction>> = transactionDao.searchTransactions(userId, query)
+    fun getTransactionsByCategory(userId: Long, categoryId: Long): Flow<List<Transaction>> = transactionDao.getTransactionsByCategory(userId, categoryId)
     suspend fun insertTransaction(transaction: Transaction) = transactionDao.insert(transaction)
     suspend fun updateTransaction(transaction: Transaction) = transactionDao.update(transaction)
     suspend fun deleteTransaction(transaction: Transaction) = transactionDao.delete(transaction)
-    suspend fun getTransactionById(id: Long) = transactionDao.getTransactionById(id)
+    suspend fun getTransactionById(id: Long, userId: Long) = transactionDao.getTransactionById(id, userId)
 
-    fun getTotalIncome(startOfMonth: Long): Flow<Double?> = transactionDao.getTotalIncome(startOfMonth)
-    fun getTotalExpense(startOfMonth: Long): Flow<Double?> = transactionDao.getTotalExpense(startOfMonth)
-    fun getOverallTotalIncome(): Flow<Double?> = transactionDao.getOverallTotalIncome()
-    fun getOverallTotalExpense(): Flow<Double?> = transactionDao.getOverallTotalExpense()
+    fun getTotalIncome(userId: Long, startOfMonth: Long): Flow<Double?> = transactionDao.getTotalIncome(userId, startOfMonth)
+    fun getTotalExpense(userId: Long, startOfMonth: Long): Flow<Double?> = transactionDao.getTotalExpense(userId, startOfMonth)
+    fun getOverallTotalIncome(userId: Long): Flow<Double?> = transactionDao.getOverallTotalIncome(userId)
+    fun getOverallTotalExpense(userId: Long): Flow<Double?> = transactionDao.getOverallTotalExpense(userId)
 }
