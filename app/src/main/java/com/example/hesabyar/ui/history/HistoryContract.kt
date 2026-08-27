@@ -8,6 +8,7 @@ class HistoryContract {
         object LoadHistory : Intent()
         data class SearchChanged(val query: String) : Intent()
         data class FilterSelected(val categoryId: Long?) : Intent()
+        data class DeleteTransaction(val transactionId: Long) : Intent()
     }
 
     data class State(

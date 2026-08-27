@@ -2,7 +2,9 @@ package com.example.hesabyar.ui.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.hesabyar.data.local.prefs.PreferenceManager
 import com.example.hesabyar.data.repository.UserRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -10,8 +12,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class LoginViewModel(private val userRepository: UserRepository) : ViewModel() {
+@HiltViewModel
+class LoginViewModel @Inject constructor(
+    private val userRepository: UserRepository,
+    private val preferenceManager: PreferenceManager
+) : ViewModel() {
 
     private val _state = MutableStateFlow(LoginContract.State())
     val state: StateFlow<LoginContract.State> = _state.asStateFlow()
@@ -35,8 +42,8 @@ class LoginViewModel(private val userRepository: UserRepository) : ViewModel() {
     }
 
     private fun login() {
-        val email = _state.value.email
-        val password = _state.value.password
+        val email = _state.value.email.trim()
+        val password = _state.value.password.trim()
 
         if (email.isBlank() || password.isBlank()) {
             viewModelScope.launch {
@@ -47,13 +54,19 @@ class LoginViewModel(private val userRepository: UserRepository) : ViewModel() {
 
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
-            val user = userRepository.login(email, password)
-            _state.value = _state.value.copy(isLoading = false)
+            try {
+                val user = userRepository.login(email, password)
+                _state.value = _state.value.copy(isLoading = false)
 
-            if (user != null) {
-                _effect.emit(LoginContract.Effect.NavigateToDashboard)
-            } else {
-                _effect.emit(LoginContract.Effect.ShowError("Invalid email or password"))
+                if (user != null) {
+                    preferenceManager.setLoggedInUserId(user.id)
+                    _effect.emit(LoginContract.Effect.NavigateToDashboard)
+                } else {
+                    _effect.emit(LoginContract.Effect.ShowError("Invalid email or password"))
+                }
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(isLoading = false)
+                _effect.emit(LoginContract.Effect.ShowError("Error: ${e.message ?: "Unknown error occurred"}"))
             }
         }
     }

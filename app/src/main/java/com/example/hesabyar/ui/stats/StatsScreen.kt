@@ -7,19 +7,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.hesabyar.R
 import com.example.hesabyar.ui.components.MainScaffold
 
 @Composable
@@ -31,6 +32,18 @@ fun StatsScreen(
     onAddTransaction: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { effect ->
+            when (effect) {
+                is StatsContract.Effect.ShowError -> {
+                    snackbarHostState.showSnackbar(effect.message)
+                }
+            }
+        }
+    }
 
     MainScaffold(
         currentScreen = "stats",
@@ -38,7 +51,13 @@ fun StatsScreen(
         onHistoryClick = onHistoryClick,
         onStatsClick = { /* Already here */ },
         onProfileClick = onProfileClick,
-        onAddTransactionClick = onAddTransaction
+        onAddTransactionClick = onAddTransaction,
+        onMenuClick = {
+            scope.launch {
+                snackbarHostState.showSnackbar("Side menu coming soon!")
+            }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
         if (state.isLoading) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -63,13 +82,13 @@ fun StatsContent(state: StatsContract.State, paddingValues: PaddingValues) {
         // Hero Stats Intro
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                "Financial Insights",
+                stringResource(R.string.financial_insights_title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF0D631B)
             )
             Text(
-                "Here is a summary of your financial activity based on your transactions.",
+                stringResource(R.string.financial_insights_desc),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -81,13 +100,13 @@ fun StatsContent(state: StatsContract.State, paddingValues: PaddingValues) {
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             SummaryCard(
-                title = "INCOME",
+                title = stringResource(R.string.label_income_caps),
                 amount = "$${state.totalIncome}",
                 amountColor = Color(0xFF2E7D32),
                 modifier = Modifier.weight(1f)
             )
             SummaryCard(
-                title = "SPENT",
+                title = stringResource(R.string.label_spent_caps),
                 amount = "$${state.totalExpense}",
                 amountColor = Color(0xFFBA1A1A),
                 modifier = Modifier.weight(1f)
@@ -105,7 +124,7 @@ fun StatsContent(state: StatsContract.State, paddingValues: PaddingValues) {
                 modifier = Modifier.size(160.dp),
                 progress = 1f, // Simplified
                 centerText = "$${state.totalExpense}",
-                label = "TOTAL SPENT"
+                label = stringResource(R.string.label_total_spent_caps)
             )
         }
 
@@ -186,9 +205,9 @@ fun DonutChart(
 @Composable
 fun CategoryBreakdown(breakdown: List<StatsContract.CategoryStat>) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("Category Breakdown", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.category_breakdown_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         if (breakdown.isEmpty()) {
-            Text("No expense data available.")
+            Text(stringResource(R.string.no_expense_data))
         } else {
             breakdown.forEach { item ->
                 CategoryItem(
@@ -237,8 +256,8 @@ fun CategoryItem(name: String, amount: String, progress: Float, limit: String, i
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("${(progress * 100).toInt()}% of budget", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("Limit: $limit", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.percentage_of_budget, (progress * 100).toInt()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.label_limit, limit), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

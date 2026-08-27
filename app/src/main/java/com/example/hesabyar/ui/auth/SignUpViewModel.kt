@@ -3,7 +3,9 @@ package com.example.hesabyar.ui.auth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.hesabyar.data.local.entity.User
+import com.example.hesabyar.data.local.prefs.PreferenceManager
 import com.example.hesabyar.data.repository.UserRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -11,8 +13,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class SignUpViewModel(private val userRepository: UserRepository) : ViewModel() {
+@HiltViewModel
+class SignUpViewModel @Inject constructor(
+    private val userRepository: UserRepository,
+    private val preferenceManager: PreferenceManager
+) : ViewModel() {
 
     private val _state = MutableStateFlow(SignUpContract.State())
     val state: StateFlow<SignUpContract.State> = _state.asStateFlow()
@@ -31,10 +38,10 @@ class SignUpViewModel(private val userRepository: UserRepository) : ViewModel() 
     }
 
     private fun signUp() {
-        val name = _state.value.name
-        val email = _state.value.email
-        val password = _state.value.password
-        val confirmPassword = _state.value.confirmPassword
+        val name = _state.value.name.trim()
+        val email = _state.value.email.trim()
+        val password = _state.value.password.trim()
+        val confirmPassword = _state.value.confirmPassword.trim()
 
         if (name.isBlank() || email.isBlank() || password.isBlank() || confirmPassword.isBlank()) {
             viewModelScope.launch { _effect.emit(SignUpContract.Effect.ShowError("Please fill all fields")) }
@@ -48,15 +55,21 @@ class SignUpViewModel(private val userRepository: UserRepository) : ViewModel() 
 
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
-            val existingUser = userRepository.getUserByEmail(email)
-            if (existingUser != null) {
+            try {
+                val existingUser = userRepository.getUserByEmail(email)
+                if (existingUser != null) {
+                    _state.value = _state.value.copy(isLoading = false)
+                    _effect.emit(SignUpContract.Effect.ShowError("User with this email already exists"))
+                } else {
+                    val newUser = User(name = name, email = email, password = password)
+                    val userId = userRepository.insertUser(newUser)
+                    preferenceManager.setLoggedInUserId(userId)
+                    _state.value = _state.value.copy(isLoading = false)
+                    _effect.emit(SignUpContract.Effect.NavigateToDashboard)
+                }
+            } catch (e: Exception) {
                 _state.value = _state.value.copy(isLoading = false)
-                _effect.emit(SignUpContract.Effect.ShowError("User already exists"))
-            } else {
-                val newUser = User(name = name, email = email, password = password)
-                userRepository.insertUser(newUser)
-                _state.value = _state.value.copy(isLoading = false)
-                _effect.emit(SignUpContract.Effect.NavigateToDashboard)
+                _effect.emit(SignUpContract.Effect.ShowError("Registration failed: ${e.message ?: "Unknown error"}"))
             }
         }
     }

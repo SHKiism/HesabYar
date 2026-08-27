@@ -13,9 +13,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.hesabyar.R
 import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -27,6 +29,7 @@ fun TransactionDetailScreen(
     onEdit: (Long) -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(transactionId) {
         viewModel.handleIntent(TransactionDetailContract.Intent.LoadTransaction(transactionId))
@@ -37,18 +40,19 @@ fun TransactionDetailScreen(
             when (effect) {
                 is TransactionDetailContract.Effect.NavigateBack -> onBack()
                 is TransactionDetailContract.Effect.ShowError -> {
-                    // Show error
+                    snackbarHostState.showSnackbar(effect.message)
                 }
             }
         }
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        "Transaction Details",
+                        stringResource(R.string.transaction_detail),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFF071E27)
@@ -58,16 +62,19 @@ fun TransactionDetailScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.action_back),
                             tint = Color(0xFF071E27)
                         )
                     }
                 },
                 actions = {
-                    IconButton(onClick = { /* Share action */ }) {
+                    IconButton(onClick = { 
+                        // Implementation of share would go here, 
+                        // usually using an Intent.
+                    }) {
                         Icon(
                             Icons.Default.Share,
-                            contentDescription = "Share",
+                            contentDescription = stringResource(R.string.action_share),
                             tint = Color(0xFF071E27)
                         )
                     }
@@ -156,7 +163,7 @@ fun TransactionDetailContent(
                     border = BorderStroke(1.dp, Color(0xFF0D631B).copy(alpha = 0.2f))
                 ) {
                     Text(
-                        text = state.category?.name ?: "UNCATEGORIZED",
+                        text = state.category?.name ?: stringResource(R.string.label_uncategorized_caps),
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
@@ -188,13 +195,13 @@ fun TransactionDetailContent(
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     DetailItem(
-                        label = "TYPE",
-                        value = transaction.type,
+                        label = stringResource(R.string.label_type_caps),
+                        value = if (isExpense) stringResource(R.string.type_expense) else stringResource(R.string.type_income),
                         icon = Icons.Default.Info,
                         modifier = Modifier.weight(1f)
                     )
                     DetailItem(
-                        label = "ID",
+                        label = stringResource(R.string.label_id_caps),
                         value = "#${transaction.id}",
                         icon = Icons.Default.Fingerprint,
                         modifier = Modifier.weight(1f)
@@ -213,7 +220,7 @@ fun TransactionDetailContent(
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        "MEMO",
+                        stringResource(R.string.label_memo_caps),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF40493D),
@@ -248,7 +255,7 @@ fun TransactionDetailContent(
             ) {
                 Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("EDIT", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.label_edit_caps), fontWeight = FontWeight.Bold)
             }
             
             OutlinedButton(
@@ -264,7 +271,7 @@ fun TransactionDetailContent(
             ) {
                 Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("DELETE", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.label_delete_caps), fontWeight = FontWeight.Bold)
             }
         }
         

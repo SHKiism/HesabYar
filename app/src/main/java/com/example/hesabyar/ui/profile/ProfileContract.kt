@@ -16,5 +16,6 @@ class ProfileContract {
 
     sealed class Effect {
         object NavigateToLogin : Effect()
+        data class ShowError(val message: String) : Effect()
     }
 }

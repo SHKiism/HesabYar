@@ -5,97 +5,62 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.hesabyar.ui.auth.LoginScreen
-import com.example.hesabyar.ui.auth.LoginViewModel
-import com.example.hesabyar.ui.auth.SignUpScreen
-import com.example.hesabyar.ui.auth.SignUpViewModel
-import com.example.hesabyar.ui.dashboard.DashboardScreen
-import com.example.hesabyar.ui.dashboard.DashboardViewModel
-import com.example.hesabyar.ui.history.HistoryScreen
-import com.example.hesabyar.ui.history.HistoryViewModel
-import com.example.hesabyar.ui.profile.ProfileScreen
-import com.example.hesabyar.ui.profile.ProfileViewModel
-import com.example.hesabyar.ui.settings.SettingsScreen
-import com.example.hesabyar.ui.settings.SettingsViewModel
-import com.example.hesabyar.ui.splash.SplashContract
-import com.example.hesabyar.ui.splash.SplashScreen
-import com.example.hesabyar.ui.splash.SplashViewModel
-import com.example.hesabyar.ui.stats.StatsScreen
-import com.example.hesabyar.ui.stats.StatsViewModel
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.hesabyar.data.local.prefs.PreferenceManager
+import com.example.hesabyar.ui.navigation.DashboardRoute
+import com.example.hesabyar.ui.navigation.HesabYarNavGraph
+import com.example.hesabyar.ui.navigation.LoginRoute
+import com.example.hesabyar.ui.navigation.SplashRoute
 import com.example.hesabyar.ui.theme.HesabYarTheme
-import com.example.hesabyar.ui.transaction.AddTransactionScreen
-import com.example.hesabyar.ui.transaction.AddTransactionViewModel
-import com.example.hesabyar.ui.transaction.TransactionDetailScreen
-import com.example.hesabyar.ui.transaction.TransactionDetailViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    
+    @Inject
+    lateinit var preferenceManager: PreferenceManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            HesabYarTheme {
+            val themeMode by preferenceManager.themeMode.collectAsState()
+            val darkTheme = when (themeMode) {
+                "light" -> false
+                "dark" -> true
+                else -> isSystemInDarkTheme()
+            }
+
+            HesabYarTheme(darkTheme = darkTheme) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    var currentScreen by remember { mutableStateOf("splash") }
+                    val navController = rememberNavController()
                     var showExitDialog by remember { mutableStateOf(false) }
-                    var selectedTransactionId by remember { mutableLongStateOf(-1L) }
-                    
                     val context = LocalContext.current
-                    val app = context.applicationContext as HesabYarApplication
                     
-                    val splashViewModel: SplashViewModel = viewModel()
-                    val loginViewModel: LoginViewModel = viewModel(factory = object : ViewModelProvider.Factory {
-                        override fun <T : ViewModel> create(modelClass: Class<T>): T = LoginViewModel(app.userRepository) as T
-                    })
-                    val signUpViewModel: SignUpViewModel = viewModel(factory = object : ViewModelProvider.Factory {
-                        override fun <T : ViewModel> create(modelClass: Class<T>): T = SignUpViewModel(app.userRepository) as T
-                    })
-                    val dashboardViewModel: DashboardViewModel = viewModel(factory = object : ViewModelProvider.Factory {
-                        override fun <T : ViewModel> create(modelClass: Class<T>): T = DashboardViewModel(app.financeRepository) as T
-                    })
-                    val historyViewModel: HistoryViewModel = viewModel(factory = object : ViewModelProvider.Factory {
-                        override fun <T : ViewModel> create(modelClass: Class<T>): T = HistoryViewModel(app.financeRepository) as T
-                    })
-                    val statsViewModel: StatsViewModel = viewModel(factory = object : ViewModelProvider.Factory {
-                        override fun <T : ViewModel> create(modelClass: Class<T>): T = StatsViewModel(app.financeRepository) as T
-                    })
-                    val profileViewModel: ProfileViewModel = viewModel(factory = object : ViewModelProvider.Factory {
-                        override fun <T : ViewModel> create(modelClass: Class<T>): T = ProfileViewModel(app.userRepository) as T
-                    })
-                    val settingsViewModel: SettingsViewModel = viewModel(factory = object : ViewModelProvider.Factory {
-                        override fun <T : ViewModel> create(modelClass: Class<T>): T = SettingsViewModel(app.userRepository) as T
-                    })
-                    val addTransactionViewModel: AddTransactionViewModel = viewModel(factory = object : ViewModelProvider.Factory {
-                        override fun <T : ViewModel> create(modelClass: Class<T>): T = AddTransactionViewModel(app.financeRepository) as T
-                    })
-                    val transactionDetailViewModel: TransactionDetailViewModel = viewModel(factory = object : ViewModelProvider.Factory {
-                        override fun <T : ViewModel> create(modelClass: Class<T>): T = TransactionDetailViewModel(app.financeRepository) as T
-                    })
+                    val navBackStackEntry by navController.currentBackStackEntryAsState()
+                    val currentRoute = navBackStackEntry?.destination?.route
 
                     BackHandler {
-                        when (currentScreen) {
-                            "dashboard" -> showExitDialog = true
-                            "history", "stats", "profile" -> currentScreen = "dashboard"
-                            "add_transaction" -> currentScreen = "dashboard"
-                            "settings" -> currentScreen = "profile"
-                            "transaction_detail" -> currentScreen = "history"
-                            "signup" -> currentScreen = "login"
-                            "login" -> showExitDialog = true
-                            "splash" -> (context as? Activity)?.finish()
-                            else -> currentScreen = "dashboard"
+                        // Check if current route is a root route that should show exit dialog
+                        // Using route string comparison for simplicity as destination.route is string based in NavController
+                        // In Nav 2.8.0+, we can also check destination.hasRoute<DashboardRoute>()
+                        if (currentRoute?.contains("DashboardRoute") == true || currentRoute?.contains("LoginRoute") == true) {
+                            showExitDialog = true
+                        } else {
+                            if (!navController.popBackStack()) {
+                                showExitDialog = true
+                            }
                         }
                     }
 
@@ -118,81 +83,7 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
-                    LaunchedEffect(splashViewModel) {
-                        splashViewModel.effect.collect { effect ->
-                            when (effect) {
-                                is SplashContract.Effect.NavigateToMain -> {
-                                    currentScreen = "login"
-                                }
-                            }
-                        }
-                    }
-
-                    when (currentScreen) {
-                        "splash" -> SplashScreen(viewModel = splashViewModel)
-                        "login" -> LoginScreen(
-                            viewModel = loginViewModel,
-                            onSignUpClick = { currentScreen = "signup" },
-                            onLoginSuccess = { currentScreen = "dashboard" }
-                        )
-                        "signup" -> SignUpScreen(
-                            viewModel = signUpViewModel,
-                            onLoginClick = { currentScreen = "login" },
-                            onSignUpSuccess = { currentScreen = "dashboard" }
-                        )
-                        "dashboard" -> DashboardScreen(
-                            viewModel = dashboardViewModel,
-                            onAddTransaction = { currentScreen = "add_transaction" },
-                            onNavigateToStats = { currentScreen = "stats" },
-                            onNavigateToHistory = { currentScreen = "history" },
-                            onNavigateToProfile = { currentScreen = "profile" },
-                            onTransactionClick = { id ->
-                                selectedTransactionId = id
-                                currentScreen = "transaction_detail"
-                            }
-                        )
-                        "history" -> HistoryScreen(
-                            viewModel = historyViewModel,
-                            onDashboardClick = { currentScreen = "dashboard" },
-                            onStatsClick = { currentScreen = "stats" },
-                            onProfileClick = { currentScreen = "profile" },
-                            onAddTransaction = { currentScreen = "add_transaction" },
-                            onTransactionClick = { id ->
-                                selectedTransactionId = id
-                                currentScreen = "transaction_detail"
-                            }
-                        )
-                        "stats" -> StatsScreen(
-                            viewModel = statsViewModel,
-                            onDashboardClick = { currentScreen = "dashboard" },
-                            onHistoryClick = { currentScreen = "history" },
-                            onProfileClick = { currentScreen = "profile" },
-                            onAddTransaction = { currentScreen = "add_transaction" }
-                        )
-                        "profile" -> ProfileScreen(
-                            viewModel = profileViewModel,
-                            onDashboardClick = { currentScreen = "dashboard" },
-                            onHistoryClick = { currentScreen = "history" },
-                            onStatsClick = { currentScreen = "stats" },
-                            onSettingsClick = { currentScreen = "settings" },
-                            onLogoutClick = { currentScreen = "login" }
-                        )
-                        "add_transaction" -> AddTransactionScreen(
-                            viewModel = addTransactionViewModel,
-                            onBack = { currentScreen = "dashboard" }
-                        )
-                        "settings" -> SettingsScreen(
-                            viewModel = settingsViewModel,
-                            onBack = { currentScreen = "profile" },
-                            onLogoutClick = { currentScreen = "login" }
-                        )
-                        "transaction_detail" -> TransactionDetailScreen(
-                            transactionId = selectedTransactionId,
-                            viewModel = transactionDetailViewModel,
-                            onBack = { currentScreen = "history" },
-                            onEdit = { /* TODO */ }
-                        )
-                    }
+                    HesabYarNavGraph(navController = navController)
                 }
             }
         }

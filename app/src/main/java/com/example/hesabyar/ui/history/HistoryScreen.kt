@@ -11,11 +11,14 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.hesabyar.R
 import com.example.hesabyar.ui.components.MainScaffold
 import java.util.Date
 
@@ -29,6 +32,18 @@ fun HistoryScreen(
     onTransactionClick: (Long) -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { effect ->
+            when (effect) {
+                is HistoryContract.Effect.ShowError -> {
+                    snackbarHostState.showSnackbar(effect.message)
+                }
+            }
+        }
+    }
 
     MainScaffold(
         currentScreen = "history",
@@ -36,14 +51,23 @@ fun HistoryScreen(
         onHistoryClick = { /* Already here */ },
         onStatsClick = onStatsClick,
         onProfileClick = onProfileClick,
-        onAddTransactionClick = onAddTransaction
+        onAddTransactionClick = onAddTransaction,
+        onMenuClick = {
+            scope.launch {
+                snackbarHostState.showSnackbar("Side menu coming soon!")
+            }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
         HistoryContent(
             state = state,
             onSearchQueryChange = { viewModel.handleIntent(HistoryContract.Intent.SearchChanged(it)) },
             onCategorySelect = { viewModel.handleIntent(HistoryContract.Intent.FilterSelected(it)) },
             paddingValues = paddingValues,
-            onTransactionClick = onTransactionClick
+            onTransactionClick = onTransactionClick,
+            onDeleteTransaction = { viewModel.handleIntent(HistoryContract.Intent.DeleteTransaction(it)) },
+            onEditTransaction = { onTransactionClick(it) },
+            onAddTransaction = onAddTransaction
         )
     }
 }
@@ -54,7 +78,10 @@ fun HistoryContent(
     onSearchQueryChange: (String) -> Unit,
     onCategorySelect: (Long?) -> Unit,
     paddingValues: PaddingValues,
-    onTransactionClick: (Long) -> Unit = {}
+    onTransactionClick: (Long) -> Unit = {},
+    onDeleteTransaction: (Long) -> Unit = {},
+    onEditTransaction: (Long) -> Unit = {},
+    onAddTransaction: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -69,7 +96,7 @@ fun HistoryContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            placeholder = { Text("Search transactions...", color = Color(0xFF707A6C)) },
+            placeholder = { Text(stringResource(R.string.search_placeholder), color = Color(0xFF707A6C)) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color(0xFF707A6C)) },
             shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(
@@ -91,7 +118,7 @@ fun HistoryContent(
                 FilterChip(
                     selected = state.selectedCategoryId == null,
                     onClick = { onCategorySelect(null) },
-                    label = { Text("All") },
+                    label = { Text(stringResource(R.string.filter_all)) },
                     shape = RoundedCornerShape(24.dp)
                 )
             }
@@ -113,7 +140,18 @@ fun HistoryContent(
             }
         } else if (state.transactions.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No transactions found.")
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(stringResource(R.string.no_transactions_found), color = Color(0xFF40493D))
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(
+                        onClick = { onAddTransaction() },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0D631B))
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.add_transaction))
+                    }
+                }
             }
         } else {
             Column(
@@ -127,7 +165,9 @@ fun HistoryContent(
                         subtitle = Date(transaction.date).toString(),
                         amount = (if (transaction.type == "Expense") "-" else "+") + "$${transaction.amount}",
                         isExpense = transaction.type == "Expense",
-                        onClick = { onTransactionClick(transaction.id) }
+                        onClick = { onTransactionClick(transaction.id) },
+                        onDelete = { onDeleteTransaction(transaction.id) },
+                        onEdit = { onEditTransaction(transaction.id) }
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                 }
@@ -142,8 +182,12 @@ fun TransactionHistoryListItem(
     subtitle: String,
     amount: String,
     isExpense: Boolean,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    onDelete: () -> Unit = {},
+    onEdit: () -> Unit = {}
 ) {
+    var showMenu by remember { mutableStateOf(false) }
+
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -188,8 +232,35 @@ fun TransactionHistoryListItem(
                     fontWeight = FontWeight.Bold,
                     color = if (isExpense) Color(0xFFBA1A1A) else Color(0xFF286B33)
                 )
-                IconButton(onClick = { /* TODO: Open options */ }, modifier = Modifier.size(24.dp)) {
-                    Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color(0xFF707A6C))
+                Box {
+                    IconButton(onClick = { showMenu = true }, modifier = Modifier.size(24.dp)) {
+                        Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.see_all), tint = Color(0xFF707A6C))
+                    }
+                    DropdownMenu(
+                        expanded = showMenu,
+                        onDismissRequest = { showMenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.action_edit)) },
+                            onClick = {
+                                showMenu = false
+                                onEdit()
+                            },
+                            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.action_delete)) },
+                            onClick = {
+                                showMenu = false
+                                onDelete()
+                            },
+                            leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
+                            colors = MenuDefaults.itemColors(
+                                textColor = Color.Red,
+                                leadingIconColor = Color.Red
+                            )
+                        )
+                    }
                 }
             }
         }

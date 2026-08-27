@@ -2,6 +2,8 @@ package com.example.hesabyar.ui.splash
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.hesabyar.data.local.prefs.PreferenceManager
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,8 +12,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class SplashViewModel : ViewModel() {
+@HiltViewModel
+class SplashViewModel @Inject constructor(
+    private val preferenceManager: PreferenceManager
+) : ViewModel() {
 
     private val _state = MutableStateFlow(SplashContract.State())
     val state: StateFlow<SplashContract.State> = _state.asStateFlow()
@@ -32,7 +38,11 @@ class SplashViewModel : ViewModel() {
                 delay(30)
                 _state.value = _state.value.copy(progress = i / 100f)
             }
-            _effect.emit(SplashContract.Effect.NavigateToMain)
+            if (preferenceManager.isLoggedIn()) {
+                _effect.emit(SplashContract.Effect.NavigateToDashboard)
+            } else {
+                _effect.emit(SplashContract.Effect.NavigateToMain)
+            }
         }
     }
 }

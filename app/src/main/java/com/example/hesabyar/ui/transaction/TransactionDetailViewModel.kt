@@ -3,6 +3,7 @@ package com.example.hesabyar.ui.transaction
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.hesabyar.data.repository.FinanceRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -10,8 +11,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class TransactionDetailViewModel(private val financeRepository: FinanceRepository) : ViewModel() {
+@HiltViewModel
+class TransactionDetailViewModel @Inject constructor(private val financeRepository: FinanceRepository) : ViewModel() {
 
     private val _state = MutableStateFlow(TransactionDetailContract.State())
     val state: StateFlow<TransactionDetailContract.State> = _state.asStateFlow()
@@ -29,17 +32,22 @@ class TransactionDetailViewModel(private val financeRepository: FinanceRepositor
     private fun loadTransaction(id: Long) {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
-            val transaction = financeRepository.getTransactionById(id)
-            if (transaction != null) {
-                val category = financeRepository.getCategoryById(transaction.categoryId)
-                _state.value = _state.value.copy(
-                    transaction = transaction,
-                    category = category,
-                    isLoading = false
-                )
-            } else {
+            try {
+                val transaction = financeRepository.getTransactionById(id)
+                if (transaction != null) {
+                    val category = financeRepository.getCategoryById(transaction.categoryId)
+                    _state.value = _state.value.copy(
+                        transaction = transaction,
+                        category = category,
+                        isLoading = false
+                    )
+                } else {
+                    _state.value = _state.value.copy(isLoading = false)
+                    _effect.emit(TransactionDetailContract.Effect.ShowError("Transaction not found"))
+                }
+            } catch (e: Exception) {
                 _state.value = _state.value.copy(isLoading = false)
-                _effect.emit(TransactionDetailContract.Effect.ShowError("Transaction not found"))
+                _effect.emit(TransactionDetailContract.Effect.ShowError("Failed to load details: ${e.localizedMessage}"))
             }
         }
     }
@@ -48,9 +56,14 @@ class TransactionDetailViewModel(private val financeRepository: FinanceRepositor
         val transaction = _state.value.transaction ?: return
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
-            financeRepository.deleteTransaction(transaction)
-            _state.value = _state.value.copy(isLoading = false, isDeleted = true)
-            _effect.emit(TransactionDetailContract.Effect.NavigateBack)
+            try {
+                financeRepository.deleteTransaction(transaction)
+                _state.value = _state.value.copy(isLoading = false, isDeleted = true)
+                _effect.emit(TransactionDetailContract.Effect.NavigateBack)
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(isLoading = false)
+                _effect.emit(TransactionDetailContract.Effect.ShowError("Failed to delete: ${e.localizedMessage}"))
+            }
         }
     }
 }

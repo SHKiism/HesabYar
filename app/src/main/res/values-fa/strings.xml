@@ -1,0 +1,165 @@
+<resources>
+    <string name="app_name">حساب‌یار</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">داشبورد</string>
+    <string name="nav_history">تاریخچه</string>
+    <string name="nav_stats">آمار</string>
+    <string name="nav_profile">پروفایل</string>
+    <string name="nav_settings">تنظیمات</string>
+
+    <!-- Dashboard -->
+    <string name="current_balance">موجودی فعلی</string>
+    <string name="total_income">مجموع درآمد</string>
+    <string name="total_expenses">مجموع هزینه‌ها</string>
+    <string name="quick_actions">دسترسی سریع</string>
+    <string name="add_income">ثبت درآمد</string>
+    <string name="add_expense">ثبت هزینه</string>
+    <string name="recent_transactions">تراکنش‌های اخیر</string>
+    <string name="see_all">مشاهده همه</string>
+    <string name="no_transactions">هنوز تراکنشی ثبت نشده است.</string>
+    <string name="no_transactions_found">تراکنشی یافت نشد.</string>
+    <string name="search_placeholder">جستجوی تراکنش‌ها...</string>
+    <string name="filter_all">همه</string>
+    <string name="trend_percentage">۲.۵٪ نسبت به ماه قبل</string>
+
+    <!-- Categories -->
+    <string name="cat_food">خوراک</string>
+    <string name="cat_transport">حمل و نقل</string>
+    <string name="cat_rent">اجاره</string>
+    <string name="cat_shopping">خرید</string>
+    <string name="cat_entertainment">سرگرمی</string>
+    <string name="cat_health">سلامت</string>
+    <string name="cat_salary">حقوق</string>
+    <string name="cat_gift">هدیه</string>
+    <string name="cat_interest">سود بانکی</string>
+    <string name="cat_other">سایر</string>
+
+    <!-- Stats -->
+    <string name="financial_insights_title">تحلیل مالی</string>
+    <string name="financial_insights_desc">خلاصه‌ای از فعالیت‌های مالی شما بر اساس تراکنش‌های ثبت شده.</string>
+    <string name="label_income_caps">درآمد</string>
+    <string name="label_spent_caps">هزینه</string>
+    <string name="label_total_spent_caps">مجموع هزینه</string>
+    <string name="category_breakdown_title">تفکیک دسته‌بندی‌ها</string>
+    <string name="no_expense_data">داده‌ای برای نمایش هزینه وجود ندارد.</string>
+    <string name="percentage_of_budget">%1$d%% از بودجه</string>
+    <string name="label_limit">سقف: %1$s</string>
+
+    <!-- Profile -->
+    <string name="label_account_tier_caps">سطح کاربری</string>
+    <string name="label_member_since_caps">عضویت از</string>
+    <string name="label_preferences_caps">تنظیمات ترجیحی</string>
+    <string name="title_account_settings">تنظیمات حساب</string>
+    <string name="subtitle_account_settings">اطلاعات شخصی و تنظیمات</string>
+    <string name="title_notifications">اعلان‌ها</string>
+    <string name="subtitle_notifications">هشدارها و گزارش‌های هفتگی</string>
+    <string name="title_privacy">حریم خصوصی</string>
+    <string name="subtitle_privacy">امنیت و خروجی داده‌ها</string>
+    <string name="title_currency">واحد پول</string>
+    <string name="subtitle_currency">فعلی: ریال (تومان)</string>
+    <string name="app_version_label">حساب‌یار نسخه ۲.۴.۱</string>
+    <string name="edit_profile_label">ویرایش پروفایل</string>
+
+    <!-- Settings -->
+    <string name="label_premium">ویژه</string>
+    <string name="label_manage">مدیریت</string>
+    <string name="section_appearance">ظاهر</string>
+    <string name="label_dark_mode">تم برنامه</string>
+    <string name="desc_dark_mode">انتخاب حالت روشن، تیره یا پیش‌فرض سیستم</string>
+    <string name="theme_light">روشن</string>
+    <string name="theme_dark">تیره</string>
+    <string name="theme_system">پیش‌فرض سیستم</string>
+    <string name="label_select_theme">انتخاب تم</string>
+    <string name="label_currency">واحد پول</string>
+    <string name="desc_currency">واحد پول اصلی نمایش داده شده</string>
+    <string name="currency_value_usd">دلار ($)</string>
+    <string name="label_language">زبان</string>
+    <string name="lang_persian">فارسی</string>
+    <string name="lang_english">انگلیسی</string>
+    <string name="label_select_language">انتخاب زبان</string>
+    <string name="section_security">امنیت</string>
+    <string name="label_push_notifications">اعلان‌ها</string>
+    <string name="desc_push_notifications">هشدار برای موجودی کم و سقف هزینه‌ها</string>
+    <string name="label_change_password">تغییر رمز عبور</string>
+    <string name="desc_change_password">آخرین تغییر ۳ ماه قبل</string>
+    <string name="section_about_app">درباره برنامه</string>
+    <string name="label_version">نسخه</string>
+    <string name="label_help_center">مرکز راهنما</string>
+    <string name="label_privacy_policy">حریم خصوصی</string>
+    <string name="footer_text">مدیریت مالی انسان‌محور.</string>
+    <string name="stress_free_finance">مدیریت مالی بدون استرس</string>
+
+    <!-- General Actions -->
+    <string name="action_save">ذخیره</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_edit">ویرایش</string>
+    <string name="action_back">بازگشت</string>
+    <string name="action_exit">خروج</string>
+    <string name="action_yes">بله</string>
+    <string name="action_no">خیر</string>
+    <string name="action_logout">خروج از حساب</string>
+
+    <!-- Dialogs -->
+    <string name="exit_title">خروج از برنامه</string>
+    <string name="exit_message">آیا برای خروج از حساب‌یار اطمینان دارید؟</string>
+
+    <!-- Auth -->
+    <string name="login_title">ورود</string>
+    <string name="login_desc">هزینه‌های روزانه خود را با سادگی و شفافیت مدیریت کنید.</string>
+    <string name="signup_title">ثبت‌نام</string>
+    <string name="signup_header">به حساب‌یار بپیوندید</string>
+    <string name="signup_desc">سفر خود را به سمت مدیریت مالی بدون استرس آغاز کنید.</string>
+    <string name="label_email">آدرس ایمیل</string>
+    <string name="label_email_caps">آدرس ایمیل</string>
+    <string name="placeholder_email">name@example.com</string>
+    <string name="placeholder_email_alt">sam@example.com</string>
+    <string name="label_password">رمز عبور</string>
+    <string name="label_password_caps">رمز عبور</string>
+    <string name="placeholder_password">••••••••</string>
+    <string name="label_name">نام</string>
+    <string name="label_fullname_caps">نام کامل</string>
+    <string name="placeholder_fullname">سام ویلسون</string>
+    <string name="label_confirm_password">تایید رمز عبور</string>
+    <string name="label_confirm_caps">تایید</string>
+    <string name="label_forgot_password">رمز عبور را فراموش کرده‌اید؟</string>
+    <string name="label_or_continue_with">یا ادامه دهید با</string>
+    <string name="label_google">گوگل</string>
+    <string name="label_facebook">فیس‌بوک</string>
+    <string name="btn_login">ورود</string>
+    <string name="btn_signup">ثبت‌نام</string>
+    <string name="btn_create_account_caps">ایجاد حساب کاربری</string>
+    <string name="msg_no_account">حساب کاربری ندارید؟ </string>
+    <string name="msg_has_account">قبلاً ثبت‌نام کرده‌اید؟ </string>
+    <string name="copyright_label">© ۲۰۲۴ حساب‌یار. تمامی حقوق محفوظ است.</string>
+
+    <!-- Transactions -->
+    <string name="add_transaction">افزودن تراکنش</string>
+    <string name="transaction_detail">جزئیات تراکنش</string>
+    <string name="title_new_entry">تراکنش جدید</string>
+    <string name="title_edit_entry">ویرایش تراکنش</string>
+    <string name="label_amount">مبلغ</string>
+    <string name="label_amount_caps">مبلغ</string>
+    <string name="label_title">عنوان</string>
+    <string name="label_description_caps">توضیحات</string>
+    <string name="placeholder_description">مثلاً: اجاره، حقوق، ناهار</string>
+    <string name="label_category">دسته‌بندی</string>
+    <string name="label_category_caps">دسته‌بندی</string>
+    <string name="label_date">تاریخ</string>
+    <string name="label_date_caps">تاریخ</string>
+    <string name="label_note">توضیحات (اختیاری)</string>
+    <string name="label_notes_optional_caps">توضیحات (اختیاری)</string>
+    <string name="placeholder_notes">جزئیات بیشتر اضافه کنید...</string>
+    <string name="type_income">درآمد</string>
+    <string name="label_income_caps_alt">درآمد</string>
+    <string name="type_expense">هزینه</string>
+    <string name="label_expense_caps">هزینه</string>
+    <string name="btn_save_transaction_caps">ذخیره تراکنش</string>
+    <string name="label_uncategorized_caps">بدون دسته‌بندی</string>
+    <string name="label_type_caps">نوع</string>
+    <string name="label_id_caps">شناسه</string>
+    <string name="label_memo_caps">یادداشت</string>
+    <string name="label_edit_caps">ویرایش</string>
+    <string name="label_delete_caps">حذف</string>
+    <string name="action_share">اشتراک‌گذاری</string>
+</resources>

@@ -9,12 +9,15 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.hesabyar.R
 import com.example.hesabyar.ui.components.MainScaffold
 
 @Composable
@@ -24,14 +27,20 @@ fun ProfileScreen(
     onHistoryClick: () -> Unit = {},
     onStatsClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
-    onLogoutClick: () -> Unit = {}
+    onLogoutClick: () -> Unit = {},
+    onAddTransactionClick: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
                 is ProfileContract.Effect.NavigateToLogin -> onLogoutClick()
+                is ProfileContract.Effect.ShowError -> {
+                    snackbarHostState.showSnackbar(effect.message)
+                }
             }
         }
     }
@@ -42,13 +51,24 @@ fun ProfileScreen(
         onHistoryClick = onHistoryClick,
         onStatsClick = onStatsClick,
         onProfileClick = { /* Already here */ },
-        onAddTransactionClick = { /* TODO */ }
+        onAddTransactionClick = onAddTransactionClick,
+        onMenuClick = {
+            scope.launch {
+                snackbarHostState.showSnackbar("Side menu coming soon!")
+            }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
         ProfileContent(
             state = state,
             onIntent = { viewModel.handleIntent(it) },
             paddingValues = paddingValues,
-            onSettingsClick = onSettingsClick
+            onSettingsClick = onSettingsClick,
+            onEditProfileClick = {
+                scope.launch {
+                    snackbarHostState.showSnackbar("Edit Profile coming soon!")
+                }
+            }
         )
     }
 }
@@ -58,7 +78,8 @@ fun ProfileContent(
     state: ProfileContract.State,
     onIntent: (ProfileContract.Intent) -> Unit,
     paddingValues: PaddingValues,
-    onSettingsClick: () -> Unit = {}
+    onSettingsClick: () -> Unit = {},
+    onEditProfileClick: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -89,13 +110,13 @@ fun ProfileContent(
                     )
                 }
                 SmallFloatingActionButton(
-                    onClick = { /* TODO */ },
+                    onClick = onEditProfileClick,
                     containerColor = Color(0xFF0D631B),
                     contentColor = Color.White,
                     shape = CircleShape,
                     modifier = Modifier.size(32.dp)
                 ) {
-                    Icon(Icons.Default.Edit, contentDescription = "Edit Profile", modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.edit_profile_label), modifier = Modifier.size(16.dp))
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))
@@ -120,12 +141,12 @@ fun ProfileContent(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             ProfileStatCard(
-                label = "ACCOUNT TIER",
+                label = stringResource(R.string.label_account_tier_caps),
                 value = state.accountTier,
                 modifier = Modifier.weight(1f)
             )
             ProfileStatCard(
-                label = "MEMBER SINCE",
+                label = stringResource(R.string.label_member_since_caps),
                 value = state.memberSince,
                 modifier = Modifier.weight(1f)
             )
@@ -135,7 +156,7 @@ fun ProfileContent(
 
         // Settings List
         Text(
-            "PREFERENCES",
+            stringResource(R.string.label_preferences_caps),
             style = MaterialTheme.typography.labelLarge,
             color = Color(0xFF40493D),
             modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
@@ -143,25 +164,25 @@ fun ProfileContent(
 
         SettingsItem(
             icon = Icons.Default.ManageAccounts,
-            title = "Account Settings",
-            subtitle = "Personal info & preferences",
+            title = stringResource(R.string.title_account_settings),
+            subtitle = stringResource(R.string.subtitle_account_settings),
             onClick = onSettingsClick
         )
         SettingsItem(
             icon = Icons.Default.Notifications,
-            title = "Notifications",
-            subtitle = "Alerts & weekly reports",
+            title = stringResource(R.string.title_notifications),
+            subtitle = stringResource(R.string.subtitle_notifications),
             badgeCount = 2
         )
         SettingsItem(
             icon = Icons.Default.Lock,
-            title = "Privacy",
-            subtitle = "Security & data exports"
+            title = stringResource(R.string.title_privacy),
+            subtitle = stringResource(R.string.subtitle_privacy)
         )
         SettingsItem(
             icon = Icons.Default.Payments,
-            title = "Currency",
-            subtitle = "Current: IRR (Toman)"
+            title = stringResource(R.string.title_currency),
+            subtitle = stringResource(R.string.subtitle_currency)
         )
 
         Spacer(modifier = Modifier.height(32.dp))
@@ -178,11 +199,11 @@ fun ProfileContent(
         ) {
             Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Logout", fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.action_logout), fontWeight = FontWeight.Bold)
         }
 
         Text(
-            "HesabYar v2.4.1",
+            stringResource(R.string.app_version_label),
             style = MaterialTheme.typography.labelSmall,
             color = Color(0xFF40493D),
             modifier = Modifier

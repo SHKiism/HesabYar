@@ -15,11 +15,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.hesabyar.R
 
 @Composable
 fun SignUpScreen(
@@ -28,13 +30,14 @@ fun SignUpScreen(
     onSignUpSuccess: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
                 is SignUpContract.Effect.NavigateToDashboard -> onSignUpSuccess()
                 is SignUpContract.Effect.ShowError -> {
-                    // Show error
+                    snackbarHostState.showSnackbar(effect.message)
                 }
             }
         }
@@ -47,7 +50,10 @@ fun SignUpScreen(
     val onPrimaryContainerColor = MaterialTheme.colorScheme.onPrimaryContainer
     val onSurfaceVariantColor = MaterialTheme.colorScheme.onSurfaceVariant
 
-    Box(modifier = Modifier.fillMaxSize().background(backgroundColor)) {
+    Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    ) { padding ->
+        Box(modifier = Modifier.fillMaxSize().padding(padding).background(backgroundColor)) {
         Box(
             modifier = Modifier
                 .size(384.dp)
@@ -69,7 +75,7 @@ fun SignUpScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "HesabYar",
+                    text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.displayMedium,
                     color = primaryColor,
                     fontWeight = FontWeight.Bold,
@@ -100,13 +106,13 @@ fun SignUpScreen(
                     horizontalAlignment = Alignment.Start
                 ) {
                     Text(
-                        text = "Join HesabYar",
+                        text = stringResource(R.string.signup_header),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "Start your journey toward stress-free finance.",
+                        text = stringResource(R.string.signup_desc),
                         style = MaterialTheme.typography.bodyMedium,
                         color = onSurfaceVariantColor,
                         modifier = Modifier.padding(top = 4.dp, bottom = 32.dp)
@@ -118,18 +124,18 @@ fun SignUpScreen(
                     verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
                     SignUpInputField(
-                        label = "FULL NAME",
+                        label = stringResource(R.string.label_fullname_caps),
                         value = state.name,
                         onValueChange = { viewModel.handleIntent(SignUpContract.Intent.NameChanged(it)) },
-                        placeholder = "Sam Wilson",
+                        placeholder = stringResource(R.string.placeholder_fullname),
                         backgroundColor = inputFieldColor
                     )
 
                     SignUpInputField(
-                        label = "EMAIL ADDRESS",
+                        label = stringResource(R.string.label_email_caps),
                         value = state.email,
                         onValueChange = { viewModel.handleIntent(SignUpContract.Intent.EmailChanged(it)) },
-                        placeholder = "sam@example.com",
+                        placeholder = stringResource(R.string.placeholder_email_alt),
                         keyboardType = KeyboardType.Email,
                         backgroundColor = inputFieldColor
                     )
@@ -139,20 +145,20 @@ fun SignUpScreen(
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         SignUpInputField(
-                            label = "PASSWORD",
+                            label = stringResource(R.string.label_password_caps),
                             value = state.password,
                             onValueChange = { viewModel.handleIntent(SignUpContract.Intent.PasswordChanged(it)) },
-                            placeholder = "••••••••",
+                            placeholder = stringResource(R.string.placeholder_password),
                             modifier = Modifier.weight(1f),
                             visualTransformation = PasswordVisualTransformation(),
                             keyboardType = KeyboardType.Password,
                             backgroundColor = inputFieldColor
                         )
                         SignUpInputField(
-                            label = "CONFIRM",
+                            label = stringResource(R.string.label_confirm_caps),
                             value = state.confirmPassword,
                             onValueChange = { viewModel.handleIntent(SignUpContract.Intent.ConfirmPasswordChanged(it)) },
-                            placeholder = "••••••••",
+                            placeholder = stringResource(R.string.placeholder_password),
                             modifier = Modifier.weight(1f),
                             visualTransformation = PasswordVisualTransformation(),
                             keyboardType = KeyboardType.Password,
@@ -177,7 +183,7 @@ fun SignUpScreen(
                             CircularProgressIndicator(color = onPrimaryContainerColor, modifier = Modifier.size(24.dp))
                         } else {
                             Text(
-                                text = "CREATE ACCOUNT",
+                                text = stringResource(R.string.btn_create_account_caps),
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 1.25.sp
                             )
@@ -193,13 +199,13 @@ fun SignUpScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Already have an account? ",
+                        text = stringResource(R.string.msg_has_account),
                         style = MaterialTheme.typography.bodyMedium,
                         color = onSurfaceVariantColor
                     )
                     TextButton(onClick = onLoginClick) {
                         Text(
-                            text = "Login",
+                            text = stringResource(R.string.login_title),
                             style = MaterialTheme.typography.bodyMedium,
                             color = primaryColor,
                             fontWeight = FontWeight.Bold
@@ -209,6 +215,7 @@ fun SignUpScreen(
             }
         }
     }
+}
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

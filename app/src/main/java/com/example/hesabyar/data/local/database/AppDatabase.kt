@@ -11,7 +11,7 @@ import com.example.hesabyar.data.local.entity.Category
 import com.example.hesabyar.data.local.entity.Transaction
 import com.example.hesabyar.data.local.entity.User
 
-@Database(entities = [User::class, Category::class, Transaction::class], version = 1, exportSchema = false)
+@Database(entities = [User::class, Category::class, Transaction::class], version = 2, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun categoryDao(): CategoryDao
@@ -21,13 +21,17 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
-        fun getDatabase(context: Context): AppDatabase {
+        fun getDatabase(context: Context, callback: Callback? = null): AppDatabase {
             return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
+                val builder = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
                     "hesabyar_database"
-                ).build()
+                ).fallbackToDestructiveMigration(true)
+                if (callback != null) {
+                    builder.addCallback(callback)
+                }
+                val instance = builder.build()
                 INSTANCE = instance
                 instance
             }

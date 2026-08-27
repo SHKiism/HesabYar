@@ -5,8 +5,9 @@ import com.example.hesabyar.data.local.dao.TransactionDao
 import com.example.hesabyar.data.local.entity.Category
 import com.example.hesabyar.data.local.entity.Transaction
 import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
 
-class FinanceRepository(
+class FinanceRepository @Inject constructor(
     private val categoryDao: CategoryDao,
     private val transactionDao: TransactionDao
 ) {
@@ -16,6 +17,8 @@ class FinanceRepository(
     suspend fun updateCategory(category: Category) = categoryDao.update(category)
     suspend fun softDeleteCategory(id: Long) = categoryDao.softDelete(id)
     suspend fun getCategoryById(id: Long) = categoryDao.getCategoryById(id)
+    
+    suspend fun getAllCategoriesOnce(): List<Category> = categoryDao.getAllCategoriesOnce()
 
     // Transactions
     fun getAllTransactions(): Flow<List<Transaction>> = transactionDao.getAllTransactions()

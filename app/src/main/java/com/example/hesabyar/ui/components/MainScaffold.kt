@@ -12,8 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.hesabyar.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -24,16 +26,21 @@ fun MainScaffold(
     onStatsClick: () -> Unit,
     onProfileClick: () -> Unit,
     onAddTransactionClick: () -> Unit,
-    title: String = "HesabYar",
+    onMenuClick: () -> Unit = {},
+    title: String = stringResource(R.string.app_name),
     showTopBar: Boolean = true,
     showBottomBar: Boolean = true,
     showFloatingActionButton: Boolean = true,
+    snackbarHost: @Composable () -> Unit = {},
     navigationIcon: @Composable () -> Unit = {
-        IconButton(onClick = { /* TODO */ }) {
-            Icon(Icons.Default.Menu, contentDescription = "Menu")
+        IconButton(onClick = onMenuClick) {
+            Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.quick_actions))
         }
     },
     actions: @Composable RowScope.() -> Unit = {
+        IconButton(onClick = onAddTransactionClick) {
+            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_transaction), tint = Color(0xFF0D631B))
+        }
         Box(
             modifier = Modifier
                 .padding(end = 16.dp)
@@ -43,7 +50,7 @@ fun MainScaffold(
         ) {
             Icon(
                 Icons.Default.Person,
-                contentDescription = "Profile",
+                contentDescription = stringResource(R.string.nav_profile),
                 modifier = Modifier.fillMaxSize().padding(4.dp)
             )
         }
@@ -70,6 +77,7 @@ fun MainScaffold(
                 )
             }
         },
+        snackbarHost = snackbarHost,
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar(
@@ -80,7 +88,7 @@ fun MainScaffold(
                         selected = currentScreen == "dashboard",
                         onClick = onDashboardClick,
                         icon = { Icon(Icons.Default.Dashboard, contentDescription = null) },
-                        label = { Text("Dashboard") },
+                        label = { Text(stringResource(R.string.nav_dashboard)) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = Color(0xFF2E7238),
                             selectedTextColor = Color(0xFF2E7238),
@@ -91,7 +99,7 @@ fun MainScaffold(
                         selected = currentScreen == "history",
                         onClick = onHistoryClick,
                         icon = { Icon(Icons.AutoMirrored.Filled.ReceiptLong, contentDescription = null) },
-                        label = { Text("History") },
+                        label = { Text(stringResource(R.string.nav_history)) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = Color(0xFF2E7238),
                             selectedTextColor = Color(0xFF2E7238),
@@ -102,7 +110,7 @@ fun MainScaffold(
                         selected = currentScreen == "stats",
                         onClick = onStatsClick,
                         icon = { Icon(Icons.Default.Analytics, contentDescription = null) },
-                        label = { Text("Stats") },
+                        label = { Text(stringResource(R.string.nav_stats)) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = Color(0xFF2E7238),
                             selectedTextColor = Color(0xFF2E7238),
@@ -113,7 +121,7 @@ fun MainScaffold(
                         selected = currentScreen == "profile",
                         onClick = onProfileClick,
                         icon = { Icon(Icons.Default.Person, contentDescription = null) },
-                        label = { Text("Profile") },
+                        label = { Text(stringResource(R.string.nav_profile)) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = Color(0xFF2E7238),
                             selectedTextColor = Color(0xFF2E7238),
@@ -131,7 +139,7 @@ fun MainScaffold(
                     contentColor = Color.White,
                     shape = RoundedCornerShape(16.dp)
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Add")
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_transaction))
                 }
             }
         },

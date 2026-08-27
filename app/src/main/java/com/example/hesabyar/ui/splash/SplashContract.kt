@@ -12,5 +12,6 @@ class SplashContract {
 
     sealed class Effect {
         object NavigateToMain : Effect()
+        object NavigateToDashboard : Effect()
     }
 }

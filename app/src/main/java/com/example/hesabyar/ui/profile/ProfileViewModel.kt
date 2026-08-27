@@ -2,7 +2,9 @@ package com.example.hesabyar.ui.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.hesabyar.data.local.prefs.PreferenceManager
 import com.example.hesabyar.data.repository.UserRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -10,8 +12,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class ProfileViewModel(private val userRepository: UserRepository) : ViewModel() {
+@HiltViewModel
+class ProfileViewModel @Inject constructor(
+    private val userRepository: UserRepository,
+    private val preferenceManager: PreferenceManager
+) : ViewModel() {
 
     private val _state = MutableStateFlow(ProfileContract.State())
     val state: StateFlow<ProfileContract.State> = _state.asStateFlow()
@@ -31,16 +38,41 @@ class ProfileViewModel(private val userRepository: UserRepository) : ViewModel()
     }
 
     private fun loadProfile() {
-        // Simplified for now - usually you'd get the current user from a session manager
-        _state.value = _state.value.copy(
-            userName = "Amir Mohammad",
-            userEmail = "amir.mohammad@example.com"
-        )
+        viewModelScope.launch {
+            _state.value = _state.value.copy(isLoading = true)
+            try {
+                val userId = preferenceManager.getLoggedInUserId()
+                if (userId != -1L) {
+                    val user = userRepository.getUserById(userId)
+                    user?.let {
+                        _state.value = _state.value.copy(
+                            userName = it.name,
+                            userEmail = it.email,
+                            isLoading = false
+                        )
+                    } ?: run {
+                        _state.value = _state.value.copy(isLoading = false)
+                        _effect.emit(ProfileContract.Effect.ShowError("User profile not found"))
+                    }
+                } else {
+                    _state.value = _state.value.copy(isLoading = false)
+                    _effect.emit(ProfileContract.Effect.ShowError("No active session found"))
+                }
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(isLoading = false)
+                _effect.emit(ProfileContract.Effect.ShowError("Failed to load profile: ${e.localizedMessage}"))
+            }
+        }
     }
 
     private fun logout() {
         viewModelScope.launch {
-            _effect.emit(ProfileContract.Effect.NavigateToLogin)
+            try {
+                preferenceManager.logout()
+                _effect.emit(ProfileContract.Effect.NavigateToLogin)
+            } catch (e: Exception) {
+                _effect.emit(ProfileContract.Effect.ShowError("Logout failed: ${e.localizedMessage}"))
+            }
         }
     }
 }

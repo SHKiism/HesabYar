@@ -14,9 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.hesabyar.R
 import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -26,24 +28,26 @@ fun AddTransactionScreen(
     onBack: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
                 is AddTransactionContract.Effect.NavigateBack -> onBack()
                 is AddTransactionContract.Effect.ShowError -> {
-                    // Show error
+                    snackbarHostState.showSnackbar(effect.message)
                 }
             }
         }
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        "New Entry",
+                        if (state.transactionId == null) stringResource(R.string.title_new_entry) else stringResource(R.string.title_edit_entry),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFF071E27)
@@ -53,7 +57,7 @@ fun AddTransactionScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.action_back),
                             tint = Color(0xFF071E27)
                         )
                     }
@@ -135,7 +139,7 @@ fun AddTransactionContent(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            "EXPENSE",
+                            stringResource(R.string.label_expense_caps),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = if (expenseSelected) Color.White else Color(0xFF40493D)
@@ -151,7 +155,7 @@ fun AddTransactionContent(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            "INCOME",
+                            stringResource(R.string.label_income_caps_alt),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = if (!expenseSelected) Color.White else Color(0xFF40493D)
@@ -160,13 +164,13 @@ fun AddTransactionContent(
                 }
 
                 // Description Input
-                InputWrapper(label = "DESCRIPTION") {
+                InputWrapper(label = stringResource(R.string.label_description_caps)) {
                     OutlinedTextField(
                         value = state.title,
                         onValueChange = { onIntent(AddTransactionContract.Intent.TitleChanged(it)) },
                         placeholder = {
                             Text(
-                                "e.g. Starbucks, Rent, Salary",
+                                stringResource(R.string.placeholder_description),
                                 color = Color(0xFF40493D).copy(alpha = 0.5f)
                             )
                         },
@@ -177,7 +181,7 @@ fun AddTransactionContent(
                 }
 
                 // Amount Input
-                InputWrapper(label = "AMOUNT") {
+                InputWrapper(label = stringResource(R.string.label_amount_caps)) {
                     OutlinedTextField(
                         value = state.amount,
                         onValueChange = { onIntent(AddTransactionContract.Intent.AmountChanged(it)) },
@@ -207,15 +211,17 @@ fun AddTransactionContent(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    InputWrapper(label = "CATEGORY", modifier = Modifier.weight(1f)) {
+                    InputWrapper(label = stringResource(R.string.label_category_caps), modifier = Modifier.weight(1f)) {
                         var expanded by remember { mutableStateOf(false) }
                         Box {
                             OutlinedTextField(
                                 value = state.categories.find { it.id == state.categoryId }?.name ?: "",
                                 onValueChange = { },
                                 readOnly = true,
-                                modifier = Modifier.fillMaxWidth().clickable { expanded = true },
-                                enabled = false,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { expanded = true },
+                                enabled = true,
                                 shape = RoundedCornerShape(16.dp),
                                 trailingIcon = {
                                     Icon(
@@ -226,20 +232,33 @@ fun AddTransactionContent(
                                 },
                                 colors = textFieldColors()
                             )
-                            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                                state.categories.forEach { category ->
-                                    DropdownMenuItem(
-                                        text = { Text(category.name) },
-                                        onClick = {
-                                            onIntent(AddTransactionContract.Intent.CategorySelected(category.id))
-                                            expanded = false
-                                        }
-                                    )
-                                }
+                            // Transparent overlay to catch clicks if TextField doesn't
+                            Box(
+                                modifier = Modifier
+                                    .matchParentSize()
+                                    .clickable { expanded = true }
+                            )
+
+                            DropdownMenu(
+                                expanded = expanded,
+                                onDismissRequest = { expanded = false },
+                                modifier = Modifier.fillMaxWidth(0.45f) // Limit width to match half-screen field
+                            ) {
+                                state.categories
+                                    .filter { it.type == state.type }
+                                    .forEach { category ->
+                                        DropdownMenuItem(
+                                            text = { Text(category.name) },
+                                            onClick = {
+                                                onIntent(AddTransactionContract.Intent.CategorySelected(category.id))
+                                                expanded = false
+                                            }
+                                        )
+                                    }
                             }
                         }
                     }
-                    InputWrapper(label = "DATE", modifier = Modifier.weight(1f)) {
+                    InputWrapper(label = stringResource(R.string.label_date_caps), modifier = Modifier.weight(1f)) {
                         OutlinedTextField(
                             value = Date(state.date).toString(), // Should use proper formatter
                             onValueChange = { },
@@ -260,13 +279,13 @@ fun AddTransactionContent(
                 }
 
                 // Notes Input
-                InputWrapper(label = "NOTES (OPTIONAL)") {
+                InputWrapper(label = stringResource(R.string.label_notes_optional_caps)) {
                     OutlinedTextField(
                         value = state.note,
                         onValueChange = { onIntent(AddTransactionContract.Intent.NoteChanged(it)) },
                         placeholder = {
                             Text(
-                                "Add some details...",
+                                stringResource(R.string.placeholder_notes),
                                 color = Color(0xFF40493D).copy(alpha = 0.5f)
                             )
                         },
@@ -295,7 +314,7 @@ fun AddTransactionContent(
                     if (state.isLoading) {
                         CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
                     } else {
-                        Text("SAVE TRANSACTION", fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        Text(stringResource(R.string.btn_save_transaction_caps), fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     }
                 }
             }

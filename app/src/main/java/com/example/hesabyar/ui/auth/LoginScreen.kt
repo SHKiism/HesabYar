@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -26,6 +27,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.hesabyar.R
 
 @Composable
 fun LoginScreen(
@@ -34,23 +36,28 @@ fun LoginScreen(
     onLoginSuccess: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
                 is LoginContract.Effect.NavigateToDashboard -> onLoginSuccess()
                 is LoginContract.Effect.ShowError -> {
-                    // Show error (could use a Snackbar or Toast)
+                    snackbarHostState.showSnackbar(effect.message)
                 }
             }
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
+    Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .background(MaterialTheme.colorScheme.background)
+        ) {
         // Decorative Background Details
         Box(
             modifier = Modifier
@@ -110,14 +117,14 @@ fun LoginScreen(
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "HesabYar",
+                        text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Manage your daily expenses with ease and transparency.",
+                        text = stringResource(R.string.login_desc),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -128,8 +135,8 @@ fun LoginScreen(
                     OutlinedTextField(
                         value = state.email,
                         onValueChange = { viewModel.handleIntent(LoginContract.Intent.EmailChanged(it)) },
-                        label = { Text("Email Address") },
-                        placeholder = { Text("name@example.com") },
+                        label = { Text(stringResource(R.string.label_email)) },
+                        placeholder = { Text(stringResource(R.string.placeholder_email)) },
                         modifier = Modifier.fillMaxWidth(),
                         leadingIcon = {
                             Icon(Icons.Default.Mail, contentDescription = null)
@@ -144,8 +151,8 @@ fun LoginScreen(
                     OutlinedTextField(
                         value = state.password,
                         onValueChange = { viewModel.handleIntent(LoginContract.Intent.PasswordChanged(it)) },
-                        label = { Text("Password") },
-                        placeholder = { Text("••••••••") },
+                        label = { Text(stringResource(R.string.label_password)) },
+                        placeholder = { Text(stringResource(R.string.placeholder_password)) },
                         modifier = Modifier.fillMaxWidth(),
                         leadingIcon = {
                             Icon(Icons.Default.Lock, contentDescription = null)
@@ -167,7 +174,7 @@ fun LoginScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "Forgot Password?",
+                        text = stringResource(R.string.label_forgot_password),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
@@ -197,7 +204,7 @@ fun LoginScreen(
                                 horizontalArrangement = Arrangement.Center
                             ) {
                                 Text(
-                                    text = "Login",
+                                    text = stringResource(R.string.btn_login),
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -215,7 +222,7 @@ fun LoginScreen(
                     ) {
                         HorizontalDivider(modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
                         Text(
-                            text = "OR CONTINUE WITH",
+                            text = stringResource(R.string.label_or_continue_with),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp)
@@ -231,12 +238,12 @@ fun LoginScreen(
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         SocialButton(
-                            text = "Google",
+                            text = stringResource(R.string.label_google),
                             icon = Icons.Default.GTranslate,
                             modifier = Modifier.weight(1f)
                         )
                         SocialButton(
-                            text = "Facebook",
+                            text = stringResource(R.string.label_facebook),
                             icon = Icons.Default.Face,
                             modifier = Modifier.weight(1f)
                         )
@@ -250,12 +257,12 @@ fun LoginScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Don't have an account? ",
+                            text = stringResource(R.string.msg_no_account),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "Sign Up",
+                            text = stringResource(R.string.signup_title),
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.clickable { onSignUpClick() }
@@ -268,13 +275,14 @@ fun LoginScreen(
 
             // Footer
             Text(
-                text = "© 2024 HesabYar Financial. All rights reserved.",
+                text = stringResource(R.string.copyright_label),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                 modifier = Modifier.padding(bottom = 24.dp)
             )
         }
     }
+}
 }
 
 @Composable

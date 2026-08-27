@@ -8,31 +8,44 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.hesabyar.R
 import com.example.hesabyar.ui.components.MainScaffold
 import java.util.Date
 
 @Composable
 fun DashboardScreen(
     viewModel: DashboardViewModel,
-    onAddTransaction: () -> Unit = {},
+    onAddTransaction: (String?) -> Unit = {},
     onNavigateToStats: () -> Unit = {},
     onNavigateToHistory: () -> Unit = {},
     onNavigateToProfile: () -> Unit = {},
     onTransactionClick: (Long) -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { effect ->
+            when (effect) {
+                is DashboardContract.Effect.ShowError -> {
+                    snackbarHostState.showSnackbar(effect.message)
+                }
+            }
+        }
+    }
 
     MainScaffold(
         currentScreen = "dashboard",
@@ -40,7 +53,13 @@ fun DashboardScreen(
         onHistoryClick = onNavigateToHistory,
         onStatsClick = onNavigateToStats,
         onProfileClick = onNavigateToProfile,
-        onAddTransactionClick = onAddTransaction
+        onAddTransactionClick = { onAddTransaction(null) },
+        onMenuClick = {
+            scope.launch {
+                snackbarHostState.showSnackbar("Side menu coming soon!")
+            }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
         if (state.isLoading) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -51,7 +70,8 @@ fun DashboardScreen(
                 state = state,
                 paddingValues = paddingValues,
                 onAddTransaction = onAddTransaction,
-                onTransactionClick = onTransactionClick
+                onTransactionClick = onTransactionClick,
+                onNavigateToHistory = onNavigateToHistory
             )
         }
     }
@@ -61,8 +81,9 @@ fun DashboardScreen(
 fun DashboardContent(
     state: DashboardContract.State,
     paddingValues: PaddingValues,
-    onAddTransaction: () -> Unit = {},
-    onTransactionClick: (Long) -> Unit = {}
+    onAddTransaction: (String?) -> Unit = {},
+    onTransactionClick: (Long) -> Unit = {},
+    onNavigateToHistory: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -81,14 +102,14 @@ fun DashboardContent(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             StatItem(
-                title = "Total Income",
+                title = stringResource(R.string.total_income),
                 amount = "$${state.totalIncome}",
                 icon = Icons.Default.ArrowDownward,
                 iconColor = Color(0xFF286B33),
                 modifier = Modifier.weight(1f)
             )
             StatItem(
-                title = "Total Expenses",
+                title = stringResource(R.string.total_expenses),
                 amount = "$${state.totalExpense}",
                 icon = Icons.Default.ArrowUpward,
                 iconColor = Color(0xFFBA1A1A),
@@ -100,7 +121,7 @@ fun DashboardContent(
         // Quick Actions
         Column {
             Text(
-                "Quick Actions",
+                stringResource(R.string.quick_actions),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -110,20 +131,20 @@ fun DashboardContent(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 QuickActionButton(
-                    text = "Add Income",
+                    text = stringResource(R.string.add_income),
                     icon = Icons.Default.AddCircle,
                     containerColor = Color(0xFF0D631B),
                     contentColor = Color.White,
                     modifier = Modifier.weight(1f),
-                    onClick = onAddTransaction
+                    onClick = { onAddTransaction("Income") }
                 )
                 QuickActionButton(
-                    text = "Add Expense",
+                    text = stringResource(R.string.add_expense),
                     icon = Icons.Default.RemoveCircle,
                     containerColor = Color(0xFF071E27),
                     contentColor = Color.White,
                     modifier = Modifier.weight(1f),
-                    onClick = onAddTransaction
+                    onClick = { onAddTransaction("Expense") }
                 )
             }
         }
@@ -136,20 +157,21 @@ fun DashboardContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Recent Transactions",
+                    stringResource(R.string.recent_transactions),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    "See All",
+                    stringResource(R.string.see_all),
                     style = MaterialTheme.typography.labelLarge,
-                    color = Color(0xFF0D631B)
+                    color = Color(0xFF0D631B),
+                    modifier = Modifier.clickable { onNavigateToHistory() }
                 )
             }
 
             if (state.recentTransactions.isEmpty()) {
                 Text(
-                    "No transactions yet.",
+                    stringResource(R.string.no_transactions),
                     modifier = Modifier.padding(vertical = 16.dp),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -191,7 +213,7 @@ fun BalanceCard(balance: Double) {
         ) {
             Column {
                 Text(
-                    "CURRENT BALANCE",
+                    stringResource(R.string.current_balance),
                     style = MaterialTheme.typography.labelLarge,
                     color = Color.White.copy(alpha = 0.8f),
                     letterSpacing = 1.sp
@@ -219,7 +241,7 @@ fun BalanceCard(balance: Double) {
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        "+2.5% from last month",
+                        stringResource(R.string.trend_percentage),
                         style = MaterialTheme.typography.labelLarge,
                         color = Color.White.copy(alpha = 0.9f)
                     )

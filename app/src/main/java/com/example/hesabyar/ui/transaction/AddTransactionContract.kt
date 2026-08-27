@@ -5,6 +5,7 @@ import com.example.hesabyar.data.local.entity.Category
 class AddTransactionContract {
     sealed class Intent {
         object LoadCategories : Intent()
+        data class LoadTransaction(val id: Long) : Intent()
         data class TypeChanged(val type: String) : Intent()
         data class TitleChanged(val title: String) : Intent()
         data class AmountChanged(val amount: String) : Intent()
@@ -15,6 +16,7 @@ class AddTransactionContract {
     }
 
     data class State(
+        val transactionId: Long? = null,
         val type: String = "Expense",
         val title: String = "",
         val amount: String = "",
