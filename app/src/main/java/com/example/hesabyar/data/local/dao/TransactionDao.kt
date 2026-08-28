@@ -32,14 +32,14 @@ interface TransactionDao {
     suspend fun getTransactionById(id: Long, userId: Long): Transaction?
 
     @Query("SELECT SUM(amount) FROM transactions WHERE userId = :userId AND type = 'Income' AND date >= :startOfMonth")
-    fun getTotalIncome(userId: Long, startOfMonth: Long): Flow<Double?>
+    fun getTotalIncome(userId: Long, startOfMonth: Long): Flow<Long?>
 
     @Query("SELECT SUM(amount) FROM transactions WHERE userId = :userId AND type = 'Expense' AND date >= :startOfMonth")
-    fun getTotalExpense(userId: Long, startOfMonth: Long): Flow<Double?>
+    fun getTotalExpense(userId: Long, startOfMonth: Long): Flow<Long?>
     
     @Query("SELECT SUM(amount) FROM transactions WHERE userId = :userId AND type = 'Income'")
-    fun getOverallTotalIncome(userId: Long): Flow<Double?>
+    fun getOverallTotalIncome(userId: Long): Flow<Long?>
 
     @Query("SELECT SUM(amount) FROM transactions WHERE userId = :userId AND type = 'Expense'")
-    fun getOverallTotalExpense(userId: Long): Flow<Double?>
+    fun getOverallTotalExpense(userId: Long): Flow<Long?>
 }

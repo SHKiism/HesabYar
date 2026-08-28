@@ -99,13 +99,13 @@ fun StatsContent(state: StatsContract.State, paddingValues: PaddingValues) {
         ) {
             SummaryCard(
                 title = stringResource(R.string.label_income_caps),
-                amount = "$${state.totalIncome}",
+                amount = "${state.totalIncome} ${stringResource(R.string.currency_symbol)}",
                 amountColor = Color(0xFF2E7D32),
                 modifier = Modifier.weight(1f)
             )
             SummaryCard(
                 title = stringResource(R.string.label_spent_caps),
-                amount = "$${state.totalExpense}",
+                amount = "${state.totalExpense} ${stringResource(R.string.currency_symbol)}",
                 amountColor = Color(0xFFBA1A1A),
                 modifier = Modifier.weight(1f)
             )
@@ -135,7 +135,7 @@ fun StatsContent(state: StatsContract.State, paddingValues: PaddingValues) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    "$${state.totalBalance}",
+                    "${state.totalBalance} ${stringResource(R.string.currency_symbol)}",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -190,9 +190,9 @@ fun CategoryBreakdown(breakdown: List<StatsContract.CategoryStat>) {
             breakdown.forEach { item ->
                 CategoryItem(
                     name = item.categoryName,
-                    amount = "$${item.amount}",
+                    amount = "${item.amount} ${stringResource(R.string.currency_symbol)}",
                     progress = item.percentage,
-                    limit = "$${item.limit}",
+                    limit = "${item.limit} ${stringResource(R.string.currency_symbol)}",
                     icon = Icons.Default.Category,
                     color = item.color
                 )

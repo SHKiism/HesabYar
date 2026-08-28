@@ -53,8 +53,8 @@ class StatsViewModel @Inject constructor(
                     financeRepository.getAllTransactions(userId),
                     financeRepository.getAllActiveCategories()
                 ) { income, expense, transactions, categories ->
-                    val totalIncome = income ?: 0.0
-                    val totalExpense = expense ?: 0.0
+                    val totalIncome = income ?: 0L
+                    val totalExpense = expense ?: 0L
                     val totalVolume = totalIncome + totalExpense
                     
                     val breakdown = categories.flatMap { category ->
@@ -72,7 +72,7 @@ class StatsViewModel @Inject constructor(
                             stats.add(StatsContract.CategoryStat(
                                 categoryName = category.name,
                                 amount = categoryExpense,
-                                percentage = if (totalVolume > 0) (categoryExpense / totalVolume).toFloat() else 0f,
+                                percentage = if (totalVolume > 0) (categoryExpense.toFloat() / totalVolume) else 0f,
                                 color = expenseColor
                             ))
                         }
@@ -81,7 +81,7 @@ class StatsViewModel @Inject constructor(
                             stats.add(StatsContract.CategoryStat(
                                 categoryName = "${category.name} (Income)",
                                 amount = categoryIncome,
-                                percentage = if (totalVolume > 0) (categoryIncome / totalVolume).toFloat() else 0f,
+                                percentage = if (totalVolume > 0) (categoryIncome.toFloat() / totalVolume) else 0f,
                                 color = incomeColor
                             ))
                         }

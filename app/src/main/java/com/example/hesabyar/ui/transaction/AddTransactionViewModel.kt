@@ -118,7 +118,7 @@ class AddTransactionViewModel @Inject constructor(
 
     private fun saveTransaction() {
         val title = _state.value.title.trim()
-        val amount = _state.value.amount.toDoubleOrNull()
+        val amount = _state.value.amount.toLongOrNull()
         val categoryId = _state.value.categoryId
 
         if (title.isBlank()) {

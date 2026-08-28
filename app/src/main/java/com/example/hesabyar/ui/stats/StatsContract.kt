@@ -8,19 +8,19 @@ class StatsContract {
     }
 
     data class State(
-        val totalIncome: Double = 0.0,
-        val totalExpense: Double = 0.0,
-        val totalBalance: Double = 0.0,
+        val totalIncome: Long = 0,
+        val totalExpense: Long = 0,
+        val totalBalance: Long = 0,
         val categoryBreakdown: List<CategoryStat> = emptyList(),
         val isLoading: Boolean = false
     )
 
     data class CategoryStat(
         val categoryName: String,
-        val amount: Double,
+        val amount: Long,
         val percentage: Float,
         val color: Color,
-        val limit: Double = 1000.0 // Hardcoded for now
+        val limit: Long = 1000000 // 1,000,000 Toman as default limit? or something else
     )
 
     sealed class Effect {

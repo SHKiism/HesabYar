@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -16,11 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.hesabyar.R
 import com.example.hesabyar.ui.components.MainScaffold
-import java.util.Date
+import com.example.hesabyar.util.JalaliCalendarHelper
 
 @Composable
 fun HistoryScreen(
@@ -97,14 +99,24 @@ fun HistoryContent(
                 .fillMaxWidth()
                 .height(56.dp),
             placeholder = { Text(stringResource(R.string.search_placeholder), color = Color(0xFF707A6C)) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color(0xFF707A6C)) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color(0xFF0D631B)) },
+            trailingIcon = {
+                if (state.searchQuery.isNotEmpty()) {
+                    IconButton(onClick = { onSearchQueryChange("") }) {
+                        Icon(Icons.Default.Close, contentDescription = "Clear", tint = Color(0xFF707A6C))
+                    }
+                }
+            },
             shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 unfocusedContainerColor = Color(0xFFDBF1FE),
-                focusedContainerColor = Color(0xFFDBF1FE),
+                focusedContainerColor = Color.White,
                 unfocusedBorderColor = Color.Transparent,
                 focusedBorderColor = Color(0xFF0D631B),
+                focusedPlaceholderColor = Color(0xFF707A6C).copy(alpha = 0.6f),
+                unfocusedPlaceholderColor = Color(0xFF707A6C).copy(alpha = 0.6f)
             ),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             singleLine = true
         )
 
@@ -162,8 +174,8 @@ fun HistoryContent(
                 state.transactions.forEach { transaction ->
                     TransactionHistoryListItem(
                         title = transaction.title,
-                        subtitle = Date(transaction.date).toString(),
-                        amount = (if (transaction.type == "Expense") "-" else "+") + "$${transaction.amount}",
+                        subtitle = JalaliCalendarHelper.fromGregorian(transaction.date).formatFull(),
+                        amount = (if (transaction.type == "Expense") "-" else "+") + "${transaction.amount} ${stringResource(R.string.currency_symbol)}",
                         isExpense = transaction.type == "Expense",
                         onClick = { onTransactionClick(transaction.id) },
                         onDelete = { onDeleteTransaction(transaction.id) },

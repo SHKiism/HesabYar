@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.hesabyar.R
 import com.example.hesabyar.ui.components.MainScaffold
-import java.util.Date
+import com.example.hesabyar.util.JalaliCalendarHelper
 
 @Composable
 fun DashboardScreen(
@@ -103,14 +103,14 @@ fun DashboardContent(
         ) {
             StatItem(
                 title = stringResource(R.string.total_income),
-                amount = "$${state.totalIncome}",
+                amount = "${state.totalIncome} ${stringResource(R.string.currency_symbol)}",
                 icon = Icons.Default.ArrowDownward,
                 iconColor = Color(0xFF286B33),
                 modifier = Modifier.weight(1f)
             )
             StatItem(
                 title = stringResource(R.string.total_expenses),
-                amount = "$${state.totalExpense}",
+                amount = "${state.totalExpense} ${stringResource(R.string.currency_symbol)}",
                 icon = Icons.Default.ArrowUpward,
                 iconColor = Color(0xFFBA1A1A),
                 modifier = Modifier.weight(1f),
@@ -180,8 +180,8 @@ fun DashboardContent(
                 state.recentTransactions.forEach { transaction ->
                     TransactionItem(
                         title = transaction.title,
-                        date = Date(transaction.date).toString(), // Should use a proper formatter
-                        amount = (if (transaction.type == "Expense") "-" else "+") + "$${transaction.amount}",
+                        date = JalaliCalendarHelper.fromGregorian(transaction.date).formatFull(),
+                        amount = (if (transaction.type == "Expense") "-" else "+") + "${transaction.amount} ${stringResource(R.string.currency_symbol)}",
                         icon = if (transaction.type == "Expense") Icons.Default.ShoppingCart else Icons.Default.Payments,
                         iconContainerColor = if (transaction.type == "Expense") Color(0xFFABF4AC) else Color(0xFFCCEACD),
                         isExpense = transaction.type == "Expense",
@@ -194,7 +194,7 @@ fun DashboardContent(
 }
 
 @Composable
-fun BalanceCard(balance: Double) {
+fun BalanceCard(balance: Long) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -220,7 +220,7 @@ fun BalanceCard(balance: Double) {
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    "$${balance}",
+                    "${balance} ${stringResource(R.string.currency_symbol)}",
                     style = MaterialTheme.typography.displayMedium,
                     color = Color.White,
                     fontWeight = FontWeight.Bold

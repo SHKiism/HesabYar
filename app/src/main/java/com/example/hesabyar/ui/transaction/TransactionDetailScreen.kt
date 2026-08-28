@@ -18,7 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.hesabyar.R
-import java.util.Date
+import com.example.hesabyar.util.JalaliCalendarHelper
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -174,14 +174,14 @@ fun TransactionDetailContent(
                 Spacer(modifier = Modifier.height(24.dp))
                 
                 Text(
-                    text = (if (isExpense) "-" else "+") + "$${transaction.amount}",
+                    text = (if (isExpense) "-" else "+") + "${transaction.amount} ${stringResource(R.string.currency_symbol)}",
                     style = MaterialTheme.typography.displayMedium,
                     fontWeight = FontWeight.Bold,
                     color = if (isExpense) Color(0xFFBA1A1A) else Color(0xFF0D631B)
                 )
                 
                 Text(
-                    text = Date(transaction.date).toString(),
+                    text = JalaliCalendarHelper.fromGregorian(transaction.date).formatFull(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color(0xFF40493D)
                 )

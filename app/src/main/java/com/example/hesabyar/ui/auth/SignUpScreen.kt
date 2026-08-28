@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -129,6 +130,8 @@ fun SignUpScreen(
                         value = state.name,
                         onValueChange = { viewModel.handleIntent(SignUpContract.Intent.NameChanged(it)) },
                         placeholder = stringResource(R.string.placeholder_fullname),
+                        keyboardType = KeyboardType.Text,
+                        imeAction = ImeAction.Next,
                         backgroundColor = inputFieldColor
                     )
 
@@ -138,6 +141,7 @@ fun SignUpScreen(
                         onValueChange = { viewModel.handleIntent(SignUpContract.Intent.EmailChanged(it)) },
                         placeholder = stringResource(R.string.placeholder_email_alt),
                         keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next,
                         backgroundColor = inputFieldColor
                     )
 
@@ -153,6 +157,7 @@ fun SignUpScreen(
                             modifier = Modifier.weight(1f),
                             visualTransformation = PasswordVisualTransformation(),
                             keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Next,
                             backgroundColor = inputFieldColor
                         )
                         SignUpInputField(
@@ -163,6 +168,7 @@ fun SignUpScreen(
                             modifier = Modifier.weight(1f),
                             visualTransformation = PasswordVisualTransformation(),
                             keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done,
                             backgroundColor = inputFieldColor
                         )
                     }
@@ -228,6 +234,8 @@ fun SignUpInputField(
     placeholder: String,
     modifier: Modifier = Modifier,
     keyboardType: KeyboardType = KeyboardType.Text,
+    imeAction: ImeAction = ImeAction.Default,
+    onImeAction: () -> Unit = {},
     visualTransformation: androidx.compose.ui.text.input.VisualTransformation = androidx.compose.ui.text.input.VisualTransformation.None,
     backgroundColor: Color
 ) {
@@ -243,17 +251,20 @@ fun SignUpInputField(
         TextField(
             value = value,
             onValueChange = onValueChange,
-            placeholder = { Text(placeholder, color = Color.Gray) },
+            placeholder = { Text(placeholder, color = Color(0xFF707A6C).copy(alpha = 0.6f)) },
             modifier = Modifier.fillMaxWidth(),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = Color.White,
                 unfocusedContainerColor = backgroundColor,
                 focusedIndicatorColor = MaterialTheme.colorScheme.primary,
                 unfocusedIndicatorColor = MaterialTheme.colorScheme.outlineVariant,
-                cursorColor = MaterialTheme.colorScheme.primary
+                cursorColor = MaterialTheme.colorScheme.primary,
+                focusedPlaceholderColor = Color(0xFF707A6C).copy(alpha = 0.6f),
+                unfocusedPlaceholderColor = Color(0xFF707A6C).copy(alpha = 0.6f)
             ),
             shape = RoundedCornerShape(12.dp),
-            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
+            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onAny = { onImeAction() }),
             visualTransformation = visualTransformation,
             singleLine = true
         )

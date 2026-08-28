@@ -11,7 +11,7 @@ import com.example.hesabyar.data.local.entity.Category
 import com.example.hesabyar.data.local.entity.Transaction
 import com.example.hesabyar.data.local.entity.User
 
-@Database(entities = [User::class, Category::class, Transaction::class], version = 3, exportSchema = false)
+@Database(entities = [User::class, Category::class, Transaction::class], version = 4, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun categoryDao(): CategoryDao

@@ -4,6 +4,7 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
@@ -16,10 +17,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.hesabyar.R
-import java.util.Date
+import com.example.hesabyar.util.JalaliCalendarHelper
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -172,11 +175,12 @@ fun AddTransactionContent(
                         placeholder = {
                             Text(
                                 stringResource(R.string.placeholder_description),
-                                color = Color(0xFF40493D).copy(alpha = 0.5f)
+                                color = Color(0xFF40493D).copy(alpha = 0.4f)
                             )
                         },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                         colors = textFieldColors()
                     )
                 }
@@ -188,21 +192,22 @@ fun AddTransactionContent(
                         onValueChange = { onIntent(AddTransactionContract.Intent.AmountChanged(it)) },
                         placeholder = {
                             Text(
-                                "0.00",
+                                "0",
                                 color = Color(0xFF40493D).copy(alpha = 0.3f)
                             )
                         },
                         modifier = Modifier.fillMaxWidth(),
                         prefix = {
                             Text(
-                                "$",
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = Color(0xFF0D631B),
+                                stringResource(R.string.currency_symbol) + " ",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = Color(0xFF0D631B).copy(alpha = 0.7f),
                                 fontWeight = FontWeight.Bold
                             )
                         },
                         textStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold, color = Color(0xFF0D631B)),
                         shape = RoundedCornerShape(16.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                         colors = textFieldColors()
                     )
                 }
@@ -260,11 +265,16 @@ fun AddTransactionContent(
                         }
                     }
                     InputWrapper(label = stringResource(R.string.label_date_caps), modifier = Modifier.weight(1f)) {
+                        var showDatePicker by remember { mutableStateOf(false) }
+                        
                         OutlinedTextField(
-                            value = Date(state.date).toString(), // Should use proper formatter
+                            value = JalaliCalendarHelper.fromGregorian(state.date).formatFull(),
                             onValueChange = { },
                             readOnly = true,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showDatePicker = true },
+                            enabled = true,
                             shape = RoundedCornerShape(16.dp),
                             trailingIcon = {
                                 Icon(
@@ -276,6 +286,23 @@ fun AddTransactionContent(
                             },
                             colors = textFieldColors()
                         )
+                        // Transparent overlay for date picker
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clickable { showDatePicker = true }
+                        )
+
+                        if (showDatePicker) {
+                            JalaliDatePickerDialog(
+                                initialDate = state.date,
+                                onDateSelected = { 
+                                    onIntent(AddTransactionContract.Intent.DateChanged(it))
+                                    showDatePicker = false 
+                                },
+                                onDismiss = { showDatePicker = false }
+                            )
+                        }
                     }
                 }
 
@@ -287,13 +314,14 @@ fun AddTransactionContent(
                         placeholder = {
                             Text(
                                 stringResource(R.string.placeholder_notes),
-                                color = Color(0xFF40493D).copy(alpha = 0.5f)
+                                color = Color(0xFF40493D).copy(alpha = 0.4f)
                             )
                         },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(100.dp),
                         shape = RoundedCornerShape(16.dp),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         colors = textFieldColors()
                     )
                 }
@@ -342,6 +370,93 @@ private fun InputWrapper(
 }
 
 @Composable
+private fun JalaliDatePickerDialog(
+    initialDate: Long,
+    onDateSelected: (Long) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val jalali = JalaliCalendarHelper.fromGregorian(initialDate)
+    var year by remember { mutableIntStateOf(jalali.year) }
+    var month by remember { mutableIntStateOf(jalali.month) }
+    var day by remember { mutableIntStateOf(jalali.day) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.label_date), fontWeight = FontWeight.Bold) },
+        text = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Year
+                NumberPicker(
+                    value = year,
+                    onValueChange = { year = it },
+                    range = 1400..1410,
+                    modifier = Modifier.weight(1.2f)
+                )
+                // Month
+                NumberPicker(
+                    value = month,
+                    onValueChange = { month = it },
+                    range = 1..12,
+                    modifier = Modifier.weight(1f),
+                    label = { JalaliCalendarHelper.JalaliDate(0, it, 0).getMonthName() }
+                )
+                // Day
+                NumberPicker(
+                    value = day,
+                    onValueChange = { day = it },
+                    range = 1..31,
+                    modifier = Modifier.weight(0.8f)
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { 
+                onDateSelected(JalaliCalendarHelper.toGregorian(year, month, day))
+            }) {
+                Text(stringResource(R.string.action_save), color = Color(0xFF0D631B), fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_back), color = Color.Gray)
+            }
+        },
+        containerColor = Color.White
+    )
+}
+
+@Composable
+private fun NumberPicker(
+    value: Int,
+    onValueChange: (Int) -> Unit,
+    range: IntRange,
+    modifier: Modifier = Modifier,
+    label: (Int) -> String = { it.toString() }
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        IconButton(onClick = { if (value < range.last) onValueChange(value + 1) }) {
+            Icon(Icons.Default.KeyboardArrowUp, contentDescription = null)
+        }
+        Text(
+            text = label(value),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFF0D631B)
+        )
+        IconButton(onClick = { if (value > range.first) onValueChange(value - 1) }) {
+            Icon(Icons.Default.KeyboardArrowDown, contentDescription = null)
+        }
+    }
+}
+
+@Composable
 private fun textFieldColors() = OutlinedTextFieldDefaults.colors(
     focusedContainerColor = Color.White,
     unfocusedContainerColor = Color.White,
@@ -350,5 +465,7 @@ private fun textFieldColors() = OutlinedTextFieldDefaults.colors(
     focusedLabelColor = Color(0xFF0D631B),
     unfocusedLabelColor = Color(0xFF40493D),
     disabledBorderColor = Color(0xFFDBF1FE),
-    disabledTextColor = Color.Black
+    disabledTextColor = Color.Black,
+    focusedPlaceholderColor = Color(0xFF40493D).copy(alpha = 0.4f),
+    unfocusedPlaceholderColor = Color(0xFF40493D).copy(alpha = 0.4f)
 )

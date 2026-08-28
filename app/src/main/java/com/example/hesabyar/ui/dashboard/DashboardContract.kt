@@ -8,9 +8,9 @@ class DashboardContract {
     }
 
     data class State(
-        val balance: Double = 0.0,
-        val totalIncome: Double = 0.0,
-        val totalExpense: Double = 0.0,
+        val balance: Long = 0,
+        val totalIncome: Long = 0,
+        val totalExpense: Long = 0,
         val recentTransactions: List<Transaction> = emptyList(),
         val isLoading: Boolean = false
     )

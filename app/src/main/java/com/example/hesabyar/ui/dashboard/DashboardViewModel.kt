@@ -49,8 +49,8 @@ class DashboardViewModel @Inject constructor(
                     financeRepository.getOverallTotalExpense(userId),
                     financeRepository.getAllTransactions(userId)
                 ) { income, expense, transactions ->
-                    val totalIncome = income ?: 0.0
-                    val totalExpense = expense ?: 0.0
+                    val totalIncome = income ?: 0L
+                    val totalExpense = expense ?: 0L
                     DashboardContract.State(
                         balance = totalIncome - totalExpense,
                         totalIncome = totalIncome,

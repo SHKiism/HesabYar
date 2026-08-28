@@ -75,7 +75,8 @@
     <string name="label_select_theme">Select Theme</string>
     <string name="label_currency">Currency</string>
     <string name="desc_currency">Primary display currency</string>
-    <string name="currency_value_usd">USD ($)</string>
+    <string name="currency_value_usd">Toman (تومان)</string>
+    <string name="currency_symbol">Toman</string>
     <string name="label_language">Language</string>
     <string name="lang_persian">Persian</string>
     <string name="lang_english">English</string>

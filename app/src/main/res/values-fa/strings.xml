@@ -75,7 +75,8 @@
     <string name="label_select_theme">انتخاب تم</string>
     <string name="label_currency">واحد پول</string>
     <string name="desc_currency">واحد پول اصلی نمایش داده شده</string>
-    <string name="currency_value_usd">دلار ($)</string>
+    <string name="currency_value_usd">تومان</string>
+    <string name="currency_symbol">تومان</string>
     <string name="label_language">زبان</string>
     <string name="lang_persian">فارسی</string>
     <string name="lang_english">انگلیسی</string>
