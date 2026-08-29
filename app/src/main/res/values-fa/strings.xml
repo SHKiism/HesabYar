@@ -132,6 +132,7 @@
     <string name="btn_login">ورود</string>
     <string name="btn_signup">ثبت‌نام</string>
     <string name="btn_create_account_caps">ایجاد حساب کاربری</string>
+    <string name="error_invalid_email">لطفاً یک ایمیل معتبر وارد کنید</string>
     <string name="msg_no_account">حساب کاربری ندارید؟ </string>
     <string name="msg_has_account">قبلاً ثبت‌نام کرده‌اید؟ </string>
     <string name="copyright_label">© ۲۰۲۴ حساب‌یار. تمامی حقوق محفوظ است.</string>

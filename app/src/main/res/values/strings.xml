@@ -132,6 +132,7 @@
     <string name="btn_login">Login</string>
     <string name="btn_signup">Sign Up</string>
     <string name="btn_create_account_caps">CREATE ACCOUNT</string>
+    <string name="error_invalid_email">Please enter a valid email address</string>
     <string name="msg_no_account">Don\'t have an account? </string>
     <string name="msg_has_account">Already have an account? </string>
     <string name="copyright_label">© 2024 HesabYar Financial. All rights reserved.</string>

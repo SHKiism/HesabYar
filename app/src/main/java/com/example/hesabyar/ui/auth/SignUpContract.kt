@@ -12,6 +12,7 @@ class SignUpContract {
     data class State(
         val name: String = "",
         val email: String = "",
+        val emailError: String? = null,
         val password: String = "",
         val confirmPassword: String = "",
         val isLoading: Boolean = false,

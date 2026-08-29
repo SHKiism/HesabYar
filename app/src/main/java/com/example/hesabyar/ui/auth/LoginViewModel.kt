@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.hesabyar.data.local.prefs.PreferenceManager
 import com.example.hesabyar.data.repository.UserRepository
+import com.example.hesabyar.util.ValidationUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +30,7 @@ class LoginViewModel @Inject constructor(
     fun handleIntent(intent: LoginContract.Intent) {
         when (intent) {
             is LoginContract.Intent.EmailChanged -> {
-                _state.value = _state.value.copy(email = intent.email, error = null)
+                _state.value = _state.value.copy(email = intent.email, emailError = null, error = null)
             }
             is LoginContract.Intent.PasswordChanged -> {
                 _state.value = _state.value.copy(password = intent.password, error = null)
@@ -49,6 +50,11 @@ class LoginViewModel @Inject constructor(
             viewModelScope.launch {
                 _effect.emit(LoginContract.Effect.ShowError("Please fill in all fields"))
             }
+            return
+        }
+
+        if (!ValidationUtils.isValidEmail(email)) {
+            _state.value = _state.value.copy(emailError = "Invalid email address")
             return
         }
 

@@ -140,6 +140,8 @@ fun SignUpScreen(
                         value = state.email,
                         onValueChange = { viewModel.handleIntent(SignUpContract.Intent.EmailChanged(it)) },
                         placeholder = stringResource(R.string.placeholder_email_alt),
+                        isError = state.emailError != null,
+                        errorText = if (state.emailError != null) stringResource(R.string.error_invalid_email) else null,
                         keyboardType = KeyboardType.Email,
                         imeAction = ImeAction.Next,
                         backgroundColor = inputFieldColor
@@ -225,7 +227,6 @@ fun SignUpScreen(
 }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignUpInputField(
     label: String,
@@ -233,6 +234,8 @@ fun SignUpInputField(
     onValueChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
+    isError: Boolean = false,
+    errorText: String? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
     imeAction: ImeAction = ImeAction.Default,
     onImeAction: () -> Unit = {},
@@ -243,7 +246,7 @@ fun SignUpInputField(
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.6.sp,
             modifier = Modifier.padding(bottom = 4.dp)
@@ -253,11 +256,22 @@ fun SignUpInputField(
             onValueChange = onValueChange,
             placeholder = { Text(placeholder, color = Color(0xFF707A6C).copy(alpha = 0.6f)) },
             modifier = Modifier.fillMaxWidth(),
+            isError = isError,
+            supportingText = if (errorText != null) {
+                {
+                    Text(
+                        text = errorText,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            } else null,
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = Color.White,
                 unfocusedContainerColor = backgroundColor,
                 focusedIndicatorColor = MaterialTheme.colorScheme.primary,
                 unfocusedIndicatorColor = MaterialTheme.colorScheme.outlineVariant,
+                errorIndicatorColor = MaterialTheme.colorScheme.error,
                 cursorColor = MaterialTheme.colorScheme.primary,
                 focusedPlaceholderColor = Color(0xFF707A6C).copy(alpha = 0.6f),
                 unfocusedPlaceholderColor = Color(0xFF707A6C).copy(alpha = 0.6f)

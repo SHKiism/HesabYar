@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.hesabyar.data.local.entity.User
 import com.example.hesabyar.data.local.prefs.PreferenceManager
 import com.example.hesabyar.data.repository.UserRepository
+import com.example.hesabyar.util.ValidationUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +31,7 @@ class SignUpViewModel @Inject constructor(
     fun handleIntent(intent: SignUpContract.Intent) {
         when (intent) {
             is SignUpContract.Intent.NameChanged -> _state.value = _state.value.copy(name = intent.name)
-            is SignUpContract.Intent.EmailChanged -> _state.value = _state.value.copy(email = intent.email)
+            is SignUpContract.Intent.EmailChanged -> _state.value = _state.value.copy(email = intent.email, emailError = null)
             is SignUpContract.Intent.PasswordChanged -> _state.value = _state.value.copy(password = intent.password)
             is SignUpContract.Intent.ConfirmPasswordChanged -> _state.value = _state.value.copy(confirmPassword = intent.confirmPassword)
             is SignUpContract.Intent.SignUpClicked -> signUp()
@@ -45,6 +46,11 @@ class SignUpViewModel @Inject constructor(
 
         if (name.isBlank() || email.isBlank() || password.isBlank() || confirmPassword.isBlank()) {
             viewModelScope.launch { _effect.emit(SignUpContract.Effect.ShowError("Please fill all fields")) }
+            return
+        }
+
+        if (!ValidationUtils.isValidEmail(email)) {
+            _state.value = _state.value.copy(emailError = "Invalid email address")
             return
         }
 

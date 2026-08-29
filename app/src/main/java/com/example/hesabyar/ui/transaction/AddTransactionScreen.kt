@@ -267,31 +267,31 @@ fun AddTransactionContent(
                     InputWrapper(label = stringResource(R.string.label_date_caps), modifier = Modifier.weight(1f)) {
                         var showDatePicker by remember { mutableStateOf(false) }
                         
-                        OutlinedTextField(
-                            value = JalaliCalendarHelper.fromGregorian(state.date).formatFull(),
-                            onValueChange = { },
-                            readOnly = true,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { showDatePicker = true },
-                            enabled = true,
-                            shape = RoundedCornerShape(16.dp),
-                            trailingIcon = {
-                                Icon(
-                                    Icons.Default.CalendarToday,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                    tint = Color(0xFF0D631B)
-                                )
-                            },
-                            colors = textFieldColors()
-                        )
-                        // Transparent overlay for date picker
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clickable { showDatePicker = true }
-                        )
+                        Box {
+                            OutlinedTextField(
+                                value = JalaliCalendarHelper.fromGregorian(state.date).formatFull(),
+                                onValueChange = { },
+                                readOnly = true,
+                                modifier = Modifier.fillMaxWidth(),
+                                enabled = true,
+                                shape = RoundedCornerShape(16.dp),
+                                trailingIcon = {
+                                    Icon(
+                                        Icons.Default.CalendarToday,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp),
+                                        tint = Color(0xFF0D631B)
+                                    )
+                                },
+                                colors = textFieldColors()
+                            )
+                            // Transparent overlay for date picker
+                            Box(
+                                modifier = Modifier
+                                    .matchParentSize()
+                                    .clickable { showDatePicker = true }
+                            )
+                        }
 
                         if (showDatePicker) {
                             JalaliDatePickerDialog(
@@ -375,10 +375,29 @@ private fun JalaliDatePickerDialog(
     onDateSelected: (Long) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val today = JalaliCalendarHelper.fromGregorian(System.currentTimeMillis())
     val jalali = JalaliCalendarHelper.fromGregorian(initialDate)
-    var year by remember { mutableIntStateOf(jalali.year) }
+    
+    var year by remember { mutableIntStateOf(jalali.year.coerceAtMost(today.year)) }
     var month by remember { mutableIntStateOf(jalali.month) }
     var day by remember { mutableIntStateOf(jalali.day) }
+
+    // Validate month and day when year changes
+    LaunchedEffect(year) {
+        val maxMonth = if (year == today.year) today.month else 12
+        if (month > maxMonth) month = maxMonth
+    }
+
+    // Validate day when year or month changes
+    LaunchedEffect(year, month) {
+        val maxDay = when {
+            year == today.year && month == today.month -> today.day
+            month <= 6 -> 31
+            month <= 11 -> 30
+            else -> 29 // Simplified Jalali month lengths
+        }
+        if (day > maxDay) day = maxDay
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -393,22 +412,29 @@ private fun JalaliDatePickerDialog(
                 NumberPicker(
                     value = year,
                     onValueChange = { year = it },
-                    range = 1400..1410,
+                    range = 1390..today.year,
                     modifier = Modifier.weight(1.2f)
                 )
                 // Month
+                val maxMonth = if (year == today.year) today.month else 12
                 NumberPicker(
                     value = month,
                     onValueChange = { month = it },
-                    range = 1..12,
+                    range = 1..maxMonth,
                     modifier = Modifier.weight(1f),
                     label = { JalaliCalendarHelper.JalaliDate(0, it, 0).getMonthName() }
                 )
                 // Day
+                val maxDay = when {
+                    year == today.year && month == today.month -> today.day
+                    month <= 6 -> 31
+                    month <= 11 -> 30
+                    else -> 29
+                }
                 NumberPicker(
                     value = day,
                     onValueChange = { day = it },
-                    range = 1..31,
+                    range = 1..maxDay,
                     modifier = Modifier.weight(0.8f)
                 )
             }
