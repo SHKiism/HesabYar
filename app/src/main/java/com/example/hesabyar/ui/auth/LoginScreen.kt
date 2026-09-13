@@ -145,6 +145,16 @@ fun LoginScreen(
                         leadingIcon = {
                             Icon(Icons.Default.Mail, contentDescription = null)
                         },
+                        isError = state.emailError != null,
+                        supportingText = {
+                            if (state.emailError != null) {
+                                Text(
+                                    text = stringResource(R.string.error_invalid_email),
+                                    color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                        },
                         shape = RoundedCornerShape(8.dp),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                         singleLine = true,

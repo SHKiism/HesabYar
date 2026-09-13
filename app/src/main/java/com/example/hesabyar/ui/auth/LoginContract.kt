@@ -11,6 +11,7 @@ class LoginContract {
     data class State(
         val email: String = "",
         val password: String = "",
+        val emailError: String? = null,
         val isPasswordVisible: Boolean = false,
         val isLoading: Boolean = false,
         val error: String? = null
