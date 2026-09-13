@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.hesabyar.data.local.prefs.PreferenceManager
 import com.example.hesabyar.data.repository.UserRepository
+import com.example.hesabyar.util.JalaliCalendarHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,16 +44,19 @@ class ProfileViewModel @Inject constructor(
             try {
                 val userId = preferenceManager.getLoggedInUserId()
                 if (userId != -1L) {
-                    val user = userRepository.getUserById(userId)
-                    user?.let {
-                        _state.value = _state.value.copy(
-                            userName = it.name,
-                            userEmail = it.email,
-                            isLoading = false
-                        )
-                    } ?: run {
-                        _state.value = _state.value.copy(isLoading = false)
-                        _effect.emit(ProfileContract.Effect.ShowError("User profile not found"))
+                    userRepository.getUserByIdFlow(userId).collect { user ->
+                        if (user != null) {
+                            val creationTime = if (user.createdAt > 0L) user.createdAt else System.currentTimeMillis()
+                            val memberSinceJalali = JalaliCalendarHelper.fromGregorian(creationTime).formatFull()
+                            _state.value = _state.value.copy(
+                                userName = user.name,
+                                userEmail = user.email,
+                                memberSince = memberSinceJalali,
+                                isLoading = false
+                            )
+                        } else {
+                            _state.value = _state.value.copy(isLoading = false)
+                        }
                     }
                 } else {
                     _state.value = _state.value.copy(isLoading = false)

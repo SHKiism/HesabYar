@@ -43,6 +43,8 @@ fun StatsScreen(
         }
     }
 
+    val sideMenuMsg = stringResource(R.string.msg_side_menu_coming_soon)
+
     MainScaffold(
         currentScreen = "stats",
         onDashboardClick = onDashboardClick,
@@ -52,7 +54,7 @@ fun StatsScreen(
         onAddTransactionClick = onAddTransaction,
         onMenuClick = {
             scope.launch {
-                snackbarHostState.showSnackbar("Side menu coming soon!")
+                snackbarHostState.showSnackbar(sideMenuMsg)
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -83,7 +85,7 @@ fun StatsContent(state: StatsContract.State, paddingValues: PaddingValues) {
                 stringResource(R.string.financial_insights_title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF0D631B)
+                color = MaterialTheme.colorScheme.primary
             )
             Text(
                 stringResource(R.string.financial_insights_desc),
@@ -100,13 +102,13 @@ fun StatsContent(state: StatsContract.State, paddingValues: PaddingValues) {
             SummaryCard(
                 title = stringResource(R.string.label_income_caps),
                 amount = "${state.totalIncome} ${stringResource(R.string.currency_symbol)}",
-                amountColor = Color(0xFF2E7D32),
+                amountColor = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f)
             )
             SummaryCard(
                 title = stringResource(R.string.label_spent_caps),
                 amount = "${state.totalExpense} ${stringResource(R.string.currency_symbol)}",
-                amountColor = Color(0xFFBA1A1A),
+                amountColor = MaterialTheme.colorScheme.error,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -137,7 +139,8 @@ fun StatsContent(state: StatsContract.State, paddingValues: PaddingValues) {
                 Text(
                     "${state.totalBalance} ${stringResource(R.string.currency_symbol)}",
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -156,9 +159,9 @@ fun SummaryCard(
 ) {
     Surface(
         modifier = modifier,
-        color = Color(0xFFE6F6FF),
+        color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, Color(0xFFCFE6F2))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -183,9 +186,9 @@ fun SummaryCard(
 @Composable
 fun CategoryBreakdown(breakdown: List<StatsContract.CategoryStat>) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(stringResource(R.string.category_breakdown_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.category_breakdown_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
         if (breakdown.isEmpty()) {
-            Text(stringResource(R.string.no_expense_data))
+            Text(stringResource(R.string.no_expense_data), color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             breakdown.forEach { item ->
                 CategoryItem(
@@ -212,9 +215,9 @@ fun CategoryItem(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color(0xFFE6F6FF),
+        color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, Color(0xFFCFE6F2))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -222,7 +225,7 @@ fun CategoryItem(
         ) {
             Surface(
                 modifier = Modifier.size(48.dp),
-                color = color.copy(alpha = 0.1f),
+                color = color.copy(alpha = 0.15f),
                 shape = CircleShape
             ) {
                 Icon(icon, contentDescription = null, modifier = Modifier.padding(12.dp), tint = color)
@@ -230,7 +233,7 @@ fun CategoryItem(
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                    Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Text(amount, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = color)
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -238,7 +241,7 @@ fun CategoryItem(
                     progress = { progress },
                     modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
                     color = color,
-                    trackColor = Color(0xFFDBF1FE)
+                    trackColor = MaterialTheme.colorScheme.outlineVariant
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

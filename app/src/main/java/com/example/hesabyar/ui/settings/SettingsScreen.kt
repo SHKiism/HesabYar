@@ -7,17 +7,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.NavigateNext
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.hesabyar.BuildConfig
 import com.example.hesabyar.R
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -25,7 +28,8 @@ import com.example.hesabyar.R
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     onBack: () -> Unit,
-    onLogoutClick: () -> Unit
+    onAboutClick: () -> Unit = {},
+    onLogoutClick: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -34,44 +38,21 @@ fun SettingsScreen(
         viewModel.effect.collect { effect ->
             when (effect) {
                 is SettingsContract.Effect.NavigateToLogin -> onLogoutClick()
-                is SettingsContract.Effect.ShowError -> {
-                    snackbarHostState.showSnackbar(effect.message)
-                }
+                is SettingsContract.Effect.ShowError -> snackbarHostState.showSnackbar(effect.message)
+                is SettingsContract.Effect.ShowMessage -> snackbarHostState.showSnackbar(effect.message)
             }
         }
     }
 
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        stringResource(R.string.nav_settings),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF071E27)
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back),
-                            tint = Color(0xFF071E27)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFFF3FAFF)
-                )
-            )
-        },
-        containerColor = Color(0xFFF3FAFF)
+        containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
         SettingsContent(
             state = state,
             onIntent = { viewModel.handleIntent(it) },
+            onBack = onBack,
+            onAboutClick = onAboutClick,
             paddingValues = paddingValues
         )
     }
@@ -81,6 +62,8 @@ fun SettingsScreen(
 fun SettingsContent(
     state: SettingsContract.State,
     onIntent: (SettingsContract.Intent) -> Unit,
+    onBack: () -> Unit,
+    onAboutClick: () -> Unit = {},
     paddingValues: PaddingValues
 ) {
     Column(
@@ -91,6 +74,27 @@ fun SettingsContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
+        // Header Row with Back Button
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.action_back),
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.nav_settings),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+
         // Profile Header Section
         ProfileHeaderSection(state.userName, state.userEmail)
 
@@ -101,8 +105,15 @@ fun SettingsContent(
             onThemeChange = { onIntent(SettingsContract.Intent.ThemeChanged(it)) },
             onLanguageChange = { onIntent(SettingsContract.Intent.LanguageChanged(it)) }
         )
-        SecuritySection(state.isNotificationsEnabled) { onIntent(SettingsContract.Intent.NotificationsChanged(it)) }
-        AboutSection(onLogoutClick = { onIntent(SettingsContract.Intent.Logout) })
+        SecuritySection(
+            onPasswordChange = { currentP, newP, confirmP ->
+                onIntent(SettingsContract.Intent.PasswordChangeRequested(currentP, newP, confirmP))
+            }
+        )
+        AboutSection(
+            onAboutClick = onAboutClick,
+            onLogoutClick = { onIntent(SettingsContract.Intent.Logout) }
+        )
 
         // Illustration/Footer
         FooterSection()
@@ -111,94 +122,44 @@ fun SettingsContent(
 
 @Composable
 private fun ProfileHeaderSection(name: String, email: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(100.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
-        Surface(
-            modifier = Modifier
-                .weight(2f)
-                .height(100.dp),
-            color = Color(0xFFE6F6FF),
-            shape = RoundedCornerShape(24.dp),
-            border = BorderStroke(1.dp, Color(0xFFDBF1FE))
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Box(contentAlignment = Alignment.BottomEnd) {
-                    Surface(
-                        modifier = Modifier.size(60.dp),
-                        shape = CircleShape,
-                        color = Color(0xFFABF4AC).copy(alpha = 0.5f)
-                    ) {
-                        Icon(
-                            Icons.Default.Person,
-                            contentDescription = null,
-                            modifier = Modifier.padding(12.dp),
-                            tint = Color(0xFF0D631B)
-                        )
-                    }
-                    Surface(
-                        modifier = Modifier.size(20.dp),
-                        shape = CircleShape,
-                        color = Color(0xFF0D631B)
-                    ) {
-                        Icon(
-                            Icons.Default.Edit,
-                            contentDescription = null,
-                            modifier = Modifier.padding(4.dp),
-                            tint = Color.White
-                        )
-                    }
-                }
-                Column {
-                    Text(
-                        name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF071E27)
-                    )
-                    Text(
-                        email,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFF40493D)
+            Box(contentAlignment = Alignment.BottomEnd) {
+                Surface(
+                    modifier = Modifier.size(60.dp),
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Icon(
+                        Icons.Default.Person,
+                        contentDescription = null,
+                        modifier = Modifier.padding(12.dp),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
             }
-        }
-
-        Surface(
-            modifier = Modifier
-                .weight(1f)
-                .height(100.dp),
-            color = Color(0xFFABF4AC),
-            shape = RoundedCornerShape(24.dp)
-        ) {
-            Column(
-                modifier = Modifier.padding(12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    Icons.Default.WorkspacePremium,
-                    contentDescription = null,
-                    tint = Color(0xFF0D631B),
-                    modifier = Modifier.size(24.dp)
+            Column {
+                Text(
+                    name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    stringResource(R.string.label_premium),
+                    email,
                     style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Color(0xFF0D631B)
-                )
-                Text(
-                    stringResource(R.string.label_manage),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFF0D631B),
-                    fontWeight = FontWeight.Bold
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -227,7 +188,7 @@ private fun AppearanceSection(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
-                Text(stringResource(R.string.label_dark_mode), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.label_dark_mode), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 Text(
                     when (themeMode) {
                         "light" -> stringResource(R.string.theme_light)
@@ -235,14 +196,14 @@ private fun AppearanceSection(
                         else -> stringResource(R.string.theme_system)
                     },
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFF0D631B),
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )
             }
-            Icon(Icons.Default.Brightness4, contentDescription = null, tint = Color(0xFF0D631B))
+            Icon(Icons.Default.Brightness4, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         }
         
-        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color(0xFFDBF1FE))
+        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outline)
 
         Row(
             modifier = Modifier
@@ -252,41 +213,22 @@ private fun AppearanceSection(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
-                Text(stringResource(R.string.label_language), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.label_language), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 Text(
                     if (currentLanguage == "fa") stringResource(R.string.lang_persian) else stringResource(R.string.lang_english),
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFF0D631B),
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )
             }
-            Icon(Icons.Default.Translate, contentDescription = null, tint = Color(0xFF0D631B))
-        }
-
-        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color(0xFFDBF1FE))
-        
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column {
-                Text(stringResource(R.string.label_currency), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                Text(stringResource(R.string.desc_currency), style = MaterialTheme.typography.labelSmall, color = Color(0xFF40493D))
-            }
-            Text(
-                stringResource(R.string.currency_value_usd),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF0D631B)
-            )
+            Icon(Icons.Default.Translate, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         }
     }
 
     if (showThemeDialog) {
         AlertDialog(
             onDismissRequest = { showThemeDialog = false },
-            title = { Text(stringResource(R.string.label_select_theme)) },
+            title = { Text(stringResource(R.string.label_select_theme), color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column {
                     ThemeOption(
@@ -318,17 +260,17 @@ private fun AppearanceSection(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { showThemeDialog = false }) {
-                    Text(stringResource(R.string.action_back), color = Color.Gray)
+                    Text(stringResource(R.string.action_back), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
-            containerColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surface
         )
     }
 
     if (showLanguageDialog) {
         AlertDialog(
             onDismissRequest = { showLanguageDialog = false },
-            title = { Text(stringResource(R.string.label_select_language)) },
+            title = { Text(stringResource(R.string.label_select_language), color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column {
                     LanguageOption(
@@ -352,10 +294,10 @@ private fun AppearanceSection(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { showLanguageDialog = false }) {
-                    Text(stringResource(R.string.action_back), color = Color.Gray)
+                    Text(stringResource(R.string.action_back), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
-            containerColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surface
         )
     }
 }
@@ -378,98 +320,234 @@ private fun LanguageOption(label: String, selected: Boolean, onClick: () -> Unit
         Text(
             label,
             style = MaterialTheme.typography.bodyLarge,
-            color = if (selected) Color(0xFF0D631B) else Color.Black,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
         )
         if (selected) {
-            Icon(Icons.Default.Check, contentDescription = null, tint = Color(0xFF0D631B))
+            Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         }
     }
 }
 
 @Composable
-private fun SecuritySection(isNotificationsEnabled: Boolean, onNotificationsChange: (Boolean) -> Unit) {
+private fun SecuritySection(onPasswordChange: (String, String, String) -> Unit) {
+    var showPasswordDialog by remember { mutableStateOf(false) }
+
     SettingsCard(
         title = stringResource(R.string.section_security),
         icon = Icons.Default.Security
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { showPasswordDialog = true },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Column {
-                Text(stringResource(R.string.label_push_notifications), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                Text(stringResource(R.string.desc_push_notifications), style = MaterialTheme.typography.labelSmall, color = Color(0xFF40493D))
-            }
-            Switch(
-                checked = isNotificationsEnabled,
-                onCheckedChange = onNotificationsChange,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.White,
-                    checkedTrackColor = Color(0xFF0D631B)
-                )
+            Text(
+                stringResource(R.string.label_change_password),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
             )
+            Icon(Icons.AutoMirrored.Filled.NavigateNext, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        
-        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color(0xFFDBF1FE))
-        
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column {
-                Text(stringResource(R.string.label_change_password), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                Text(stringResource(R.string.desc_change_password), style = MaterialTheme.typography.labelSmall, color = Color(0xFF40493D))
-            }
-            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color(0xFF40493D))
-        }
+    }
+
+    if (showPasswordDialog) {
+        ChangePasswordDialog(
+            onConfirm = { currentP, newP, confirmP ->
+                onPasswordChange(currentP, newP, confirmP)
+                showPasswordDialog = false
+            },
+            onDismiss = { showPasswordDialog = false }
+        )
     }
 }
 
 @Composable
-private fun AboutSection(onLogoutClick: () -> Unit) {
+private fun ChangePasswordDialog(
+    onConfirm: (String, String, String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var currentPassword by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+    var isCurrentVisible by remember { mutableStateOf(false) }
+    var isNewVisible by remember { mutableStateOf(false) }
+    var isConfirmVisible by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = stringResource(R.string.btn_change_password),
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Current Password
+                OutlinedTextField(
+                    value = currentPassword,
+                    onValueChange = { currentPassword = it },
+                    label = { Text(stringResource(R.string.label_current_password)) },
+                    placeholder = { Text(stringResource(R.string.placeholder_password)) },
+                    singleLine = true,
+                    visualTransformation = if (isCurrentVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = {
+                        IconButton(onClick = { isCurrentVisible = !isCurrentVisible }) {
+                            Icon(
+                                imageVector = if (isCurrentVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                contentDescription = null
+                            )
+                        }
+                    },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+                    )
+                )
+
+                // New Password
+                OutlinedTextField(
+                    value = newPassword,
+                    onValueChange = { newPassword = it },
+                    label = { Text(stringResource(R.string.label_password)) },
+                    placeholder = { Text(stringResource(R.string.placeholder_password)) },
+                    singleLine = true,
+                    visualTransformation = if (isNewVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = {
+                        IconButton(onClick = { isNewVisible = !isNewVisible }) {
+                            Icon(
+                                imageVector = if (isNewVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                contentDescription = null
+                            )
+                        }
+                    },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+                    )
+                )
+
+                // Confirm New Password
+                OutlinedTextField(
+                    value = confirmPassword,
+                    onValueChange = { confirmPassword = it },
+                    label = { Text(stringResource(R.string.label_confirm_password)) },
+                    placeholder = { Text(stringResource(R.string.placeholder_password)) },
+                    singleLine = true,
+                    visualTransformation = if (isConfirmVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = {
+                        IconButton(onClick = { isConfirmVisible = !isConfirmVisible }) {
+                            Icon(
+                                imageVector = if (isConfirmVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                contentDescription = null
+                            )
+                        }
+                    },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+                    )
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onConfirm(currentPassword, newPassword, confirmPassword) },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            ) {
+                Text(stringResource(R.string.btn_change_password), fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_back), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
+        containerColor = MaterialTheme.colorScheme.surface
+    )
+}
+
+@Composable
+private fun AboutSection(
+    onAboutClick: () -> Unit,
+    onLogoutClick: () -> Unit
+) {
     SettingsCard(
         title = stringResource(R.string.section_about_app),
         icon = Icons.Default.Info
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onAboutClick() },
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
-            AboutSmallCard(label = stringResource(R.string.label_version), value = "2.4.0-build", modifier = Modifier.weight(1f))
-            AboutSmallButton(icon = Icons.Default.Help, label = stringResource(R.string.label_help_center), modifier = Modifier.weight(1f))
-            AboutSmallButton(icon = Icons.Default.Description, label = stringResource(R.string.label_privacy_policy), modifier = Modifier.weight(1f))
+            Row(
+                modifier = Modifier.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Icon(
+                        Icons.Default.AccountBalanceWallet,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Column {
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = stringResource(R.string.app_version_label, BuildConfig.VERSION_NAME),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Icon(
+                    Icons.AutoMirrored.Filled.NavigateNext,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
-        
-        Spacer(modifier = Modifier.height(24.dp))
-        
+
+        Spacer(modifier = Modifier.height(20.dp))
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Bottom
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
-                Text(
-                    stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF071E27).copy(alpha = 0.4f)
-                )
-                Text(
-                    stringResource(R.string.footer_text),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFF40493D),
-                    fontWeight = FontWeight.Light
-                )
-            }
-            
+            Text(
+                stringResource(R.string.footer_text),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = FontWeight.Medium
+            )
+
             Button(
                 onClick = onLogoutClick,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFBA1A1A).copy(alpha = 0.1f),
-                    contentColor = Color(0xFFBA1A1A)
+                    containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.15f),
+                    contentColor = MaterialTheme.colorScheme.error
                 ),
                 shape = CircleShape,
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
@@ -494,20 +572,20 @@ private fun FooterSection() {
         Box(
             modifier = Modifier
                 .size(100.dp)
-                .background(Color(0xFFABF4AC).copy(alpha = 0.2f), CircleShape),
+                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 Icons.Default.Savings,
                 contentDescription = null,
                 modifier = Modifier.size(50.dp),
-                tint = Color(0xFF0D631B).copy(alpha = 0.6f)
+                tint = MaterialTheme.colorScheme.primary
             )
         }
         Text(
             stringResource(R.string.stress_free_finance),
             style = MaterialTheme.typography.labelSmall,
-            color = Color(0xFF40493D),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.Bold,
             letterSpacing = 2.sp
         )
@@ -522,9 +600,9 @@ private fun SettingsCard(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.dp, Color(0xFFDBF1FE))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(
@@ -532,12 +610,12 @@ private fun SettingsCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(bottom = 16.dp)
             ) {
-                Icon(icon, contentDescription = null, tint = Color(0xFF0D631B), modifier = Modifier.size(20.dp))
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                 Text(
                     title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF071E27)
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
             content()
@@ -545,39 +623,4 @@ private fun SettingsCard(
     }
 }
 
-@Composable
-private fun AboutSmallCard(label: String, value: String, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier,
-        color = Color(0xFFF3FAFF),
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, Color(0xFFDBF1FE))
-    ) {
-        Column(
-            modifier = Modifier.padding(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = Color(0xFF40493D))
-            Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
-        }
-    }
-}
 
-@Composable
-private fun AboutSmallButton(icon: ImageVector, label: String, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier.clickable { },
-        color = Color(0xFFF3FAFF),
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, Color(0xFFDBF1FE))
-    ) {
-        Column(
-            modifier = Modifier.padding(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color(0xFF0D631B))
-            Text(label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
-        }
-    }
-}

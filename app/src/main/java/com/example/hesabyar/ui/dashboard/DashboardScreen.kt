@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -105,16 +104,16 @@ fun DashboardContent(
                 title = stringResource(R.string.total_income),
                 amount = "${state.totalIncome} ${stringResource(R.string.currency_symbol)}",
                 icon = Icons.Default.ArrowDownward,
-                iconColor = Color(0xFF286B33),
+                iconColor = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f)
             )
             StatItem(
                 title = stringResource(R.string.total_expenses),
                 amount = "${state.totalExpense} ${stringResource(R.string.currency_symbol)}",
                 icon = Icons.Default.ArrowUpward,
-                iconColor = Color(0xFFBA1A1A),
+                iconColor = MaterialTheme.colorScheme.error,
                 modifier = Modifier.weight(1f),
-                borderColor = Color(0xFFBA1A1A).copy(alpha = 0.2f)
+                borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.3f)
             )
         }
 
@@ -133,16 +132,16 @@ fun DashboardContent(
                 QuickActionButton(
                     text = stringResource(R.string.add_income),
                     icon = Icons.Default.AddCircle,
-                    containerColor = Color(0xFF0D631B),
-                    contentColor = Color.White,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.weight(1f),
                     onClick = { onAddTransaction("Income") }
                 )
                 QuickActionButton(
                     text = stringResource(R.string.add_expense),
                     icon = Icons.Default.RemoveCircle,
-                    containerColor = Color(0xFF071E27),
-                    contentColor = Color.White,
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
                     onClick = { onAddTransaction("Expense") }
                 )
@@ -164,7 +163,7 @@ fun DashboardContent(
                 Text(
                     stringResource(R.string.see_all),
                     style = MaterialTheme.typography.labelLarge,
-                    color = Color(0xFF0D631B),
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clickable { onNavigateToHistory() }
                 )
             }
@@ -183,7 +182,7 @@ fun DashboardContent(
                         date = JalaliCalendarHelper.fromGregorian(transaction.date).formatFull(),
                         amount = (if (transaction.type == "Expense") "-" else "+") + "${transaction.amount} ${stringResource(R.string.currency_symbol)}",
                         icon = if (transaction.type == "Expense") Icons.Default.ShoppingCart else Icons.Default.Payments,
-                        iconContainerColor = if (transaction.type == "Expense") Color(0xFFABF4AC) else Color(0xFFCCEACD),
+                        iconContainerColor = if (transaction.type == "Expense") MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer,
                         isExpense = transaction.type == "Expense",
                         onClick = { onTransactionClick(transaction.id) }
                     )
@@ -206,12 +205,15 @@ fun BalanceCard(balance: Long) {
                 .fillMaxSize()
                 .background(
                     Brush.linearGradient(
-                        colors = listOf(Color(0xFF0D631B), Color(0xFF1B6D24))
+                        colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)
                     )
                 )
                 .padding(24.dp)
         ) {
-            Column {
+            Column(
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier.fillMaxHeight()
+            ) {
                 Text(
                     stringResource(R.string.current_balance),
                     style = MaterialTheme.typography.labelLarge,
@@ -225,27 +227,6 @@ fun BalanceCard(balance: Long) {
                     color = Color.White,
                     fontWeight = FontWeight.Bold
                 )
-                Spacer(modifier = Modifier.height(16.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(
-                        color = Color(0xFF2E7D32),
-                        shape = CircleShape,
-                        modifier = Modifier.size(24.dp)
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.TrendingUp,
-                            contentDescription = null,
-                            tint = Color(0xFFCBFFC2),
-                            modifier = Modifier.padding(4.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        stringResource(R.string.trend_percentage),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color.White.copy(alpha = 0.9f)
-                    )
-                }
             }
         }
     }
@@ -262,9 +243,9 @@ fun StatItem(
 ) {
     Surface(
         modifier = modifier,
-        color = Color(0xFFDBF1FE),
+        color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(16.dp),
-        border = if (borderColor != Color.Transparent) BorderStroke(2.dp, borderColor) else null
+        border = if (borderColor != Color.Transparent) BorderStroke(1.dp, borderColor) else BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -273,7 +254,7 @@ fun StatItem(
                 Text(title, style = MaterialTheme.typography.labelLarge, color = iconColor)
             }
             Spacer(modifier = Modifier.height(4.dp))
-            Text(amount, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(amount, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -295,7 +276,7 @@ fun QuickActionButton(
             contentColor = contentColor
         ),
         shape = RoundedCornerShape(16.dp),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -321,8 +302,9 @@ fun TransactionItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        color = Color(0xFFE6F6FF),
-        shape = RoundedCornerShape(16.dp)
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -337,19 +319,19 @@ fun TransactionItem(
                     icon,
                     contentDescription = null,
                     modifier = Modifier.padding(12.dp),
-                    tint = Color.Black.copy(alpha = 0.7f)
+                    tint = if (isExpense) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 Text(date, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(
                 amount,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = if (isExpense) Color(0xFFBA1A1A) else Color(0xFF286B33)
+                color = if (isExpense) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
             )
         }
     }

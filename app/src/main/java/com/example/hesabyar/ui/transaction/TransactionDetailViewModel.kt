@@ -38,17 +38,17 @@ class TransactionDetailViewModel @Inject constructor(
             _state.value = _state.value.copy(isLoading = true)
             try {
                 val userId = preferenceManager.getLoggedInUserId()
-                val transaction = financeRepository.getTransactionById(id, userId)
-                if (transaction != null) {
-                    val category = financeRepository.getCategoryById(transaction.categoryId)
-                    _state.value = _state.value.copy(
-                        transaction = transaction,
-                        category = category,
-                        isLoading = false
-                    )
-                } else {
-                    _state.value = _state.value.copy(isLoading = false)
-                    _effect.emit(TransactionDetailContract.Effect.ShowError("Transaction not found"))
+                financeRepository.getTransactionByIdFlow(id, userId).collect { transaction ->
+                    if (transaction != null) {
+                        val category = financeRepository.getCategoryById(transaction.categoryId)
+                        _state.value = _state.value.copy(
+                            transaction = transaction,
+                            category = category,
+                            isLoading = false
+                        )
+                    } else {
+                        _state.value = _state.value.copy(isLoading = false)
+                    }
                 }
             } catch (e: Exception) {
                 _state.value = _state.value.copy(isLoading = false)

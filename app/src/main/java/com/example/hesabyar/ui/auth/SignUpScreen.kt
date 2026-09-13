@@ -1,6 +1,8 @@
 package com.example.hesabyar.ui.auth
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -8,20 +10,22 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.hesabyar.R
 
 @Composable
@@ -44,229 +48,259 @@ fun SignUpScreen(
         }
     }
 
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val backgroundColor = MaterialTheme.colorScheme.background
-    val inputFieldColor = Color.White
-    val primaryContainerColor = MaterialTheme.colorScheme.primaryContainer
-    val onPrimaryContainerColor = MaterialTheme.colorScheme.onPrimaryContainer
-    val onSurfaceVariantColor = MaterialTheme.colorScheme.onSurfaceVariant
-
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().padding(padding).background(backgroundColor)) {
         Box(
             modifier = Modifier
-                .size(384.dp)
-                .offset(x = 100.dp, y = (-100).dp)
-                .align(Alignment.TopEnd)
-                .background(primaryContainerColor.copy(alpha = 0.2f), CircleShape)
-                .blur(72.dp)
-        )
-
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = Color.Transparent
+                .fillMaxSize()
+                .padding(padding)
+                .background(MaterialTheme.colorScheme.background)
         ) {
+            // Decorative Background Details
+            Box(
+                modifier = Modifier
+                    .size(400.dp)
+                    .offset(x = 200.dp, y = (-100).dp)
+                    .align(Alignment.TopEnd)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.05f), CircleShape)
+                    .blur(80.dp)
+            )
+            Box(
+                modifier = Modifier
+                    .size(300.dp)
+                    .offset(x = (-100).dp, y = 200.dp)
+                    .align(Alignment.BottomStart)
+                    .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.05f), CircleShape)
+                    .blur(80.dp)
+            )
+
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .imePadding()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 48.dp),
+                    .padding(horizontal = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.displayMedium,
-                    color = primaryColor,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(bottom = 20.dp)
-                )
+                Spacer(modifier = Modifier.weight(1f))
 
-                Box(
+                // Sign Up Card
+                Surface(
                     modifier = Modifier
-                        .size(240.dp)
-                        .padding(bottom = 32.dp),
-                    contentAlignment = Alignment.Center
+                        .fillMaxWidth()
+                        .wrapContentHeight()
+                        .padding(vertical = 32.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
+                    shadowElevation = 2.dp
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(primaryContainerColor.copy(alpha = 0.2f), CircleShape)
-                    )
-                    Icon(
-                        imageVector = Icons.Default.AccountBalanceWallet,
-                        contentDescription = null,
-                        modifier = Modifier.size(120.dp),
-                        tint = primaryColor
-                    )
-                }
-
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.Start
-                ) {
-                    Text(
-                        text = stringResource(R.string.signup_header),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        text = stringResource(R.string.signup_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = onSurfaceVariantColor,
-                        modifier = Modifier.padding(top = 4.dp, bottom = 32.dp)
-                    )
-                }
-
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(20.dp)
-                ) {
-                    SignUpInputField(
-                        label = stringResource(R.string.label_fullname_caps),
-                        value = state.name,
-                        onValueChange = { viewModel.handleIntent(SignUpContract.Intent.NameChanged(it)) },
-                        placeholder = stringResource(R.string.placeholder_fullname),
-                        keyboardType = KeyboardType.Text,
-                        imeAction = ImeAction.Next,
-                        backgroundColor = inputFieldColor
-                    )
-
-                    SignUpInputField(
-                        label = stringResource(R.string.label_email_caps),
-                        value = state.email,
-                        onValueChange = { viewModel.handleIntent(SignUpContract.Intent.EmailChanged(it)) },
-                        placeholder = stringResource(R.string.placeholder_email_alt),
-                        keyboardType = KeyboardType.Email,
-                        imeAction = ImeAction.Next,
-                        backgroundColor = inputFieldColor
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    Column(
+                        modifier = Modifier.padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        SignUpInputField(
-                            label = stringResource(R.string.label_password_caps),
+                        // Header Section
+                        Box(
+                            modifier = Modifier
+                                .size(64.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.primaryContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AccountBalanceWallet,
+                                contentDescription = null,
+                                modifier = Modifier.size(40.dp),
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.headlineLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(R.string.signup_desc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(32.dp))
+
+                        // Full Name
+                        OutlinedTextField(
+                            value = state.name,
+                            onValueChange = { viewModel.handleIntent(SignUpContract.Intent.NameChanged(it)) },
+                            label = { Text(stringResource(R.string.label_name)) },
+                            placeholder = { Text(stringResource(R.string.placeholder_fullname)) },
+                            modifier = Modifier.fillMaxWidth(),
+                            leadingIcon = {
+                                Icon(Icons.Default.Person, contentDescription = null)
+                            },
+                            shape = RoundedCornerShape(8.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Next),
+                            singleLine = true,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                            )
+                        )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        // Email
+                        OutlinedTextField(
+                            value = state.email,
+                            onValueChange = { viewModel.handleIntent(SignUpContract.Intent.EmailChanged(it)) },
+                            label = { Text(stringResource(R.string.label_email)) },
+                            placeholder = { Text(stringResource(R.string.placeholder_email)) },
+                            modifier = Modifier.fillMaxWidth(),
+                            leadingIcon = {
+                                Icon(Icons.Default.Mail, contentDescription = null)
+                            },
+                            shape = RoundedCornerShape(8.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                            singleLine = true,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                            )
+                        )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        // Password
+                        OutlinedTextField(
                             value = state.password,
                             onValueChange = { viewModel.handleIntent(SignUpContract.Intent.PasswordChanged(it)) },
-                            placeholder = stringResource(R.string.placeholder_password),
-                            modifier = Modifier.weight(1f),
-                            visualTransformation = PasswordVisualTransformation(),
-                            keyboardType = KeyboardType.Password,
-                            imeAction = ImeAction.Next,
-                            backgroundColor = inputFieldColor
+                            label = { Text(stringResource(R.string.label_password)) },
+                            placeholder = { Text(stringResource(R.string.placeholder_password)) },
+                            modifier = Modifier.fillMaxWidth(),
+                            leadingIcon = {
+                                Icon(Icons.Default.Lock, contentDescription = null)
+                            },
+                            trailingIcon = {
+                                IconButton(onClick = { viewModel.handleIntent(SignUpContract.Intent.TogglePasswordVisibility) }) {
+                                    Icon(
+                                        imageVector = if (state.isPasswordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                        contentDescription = null
+                                    )
+                                }
+                            },
+                            shape = RoundedCornerShape(8.dp),
+                            visualTransformation = if (state.isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = if (state.isPasswordVisible) KeyboardType.Text else KeyboardType.Password,
+                                imeAction = ImeAction.Next
+                            ),
+                            singleLine = true,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                            )
                         )
-                        SignUpInputField(
-                            label = stringResource(R.string.label_confirm_caps),
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        // Confirm Password
+                        OutlinedTextField(
                             value = state.confirmPassword,
                             onValueChange = { viewModel.handleIntent(SignUpContract.Intent.ConfirmPasswordChanged(it)) },
-                            placeholder = stringResource(R.string.placeholder_password),
-                            modifier = Modifier.weight(1f),
-                            visualTransformation = PasswordVisualTransformation(),
-                            keyboardType = KeyboardType.Password,
-                            imeAction = ImeAction.Done,
-                            backgroundColor = inputFieldColor
+                            label = { Text(stringResource(R.string.label_confirm_password)) },
+                            placeholder = { Text(stringResource(R.string.placeholder_password)) },
+                            modifier = Modifier.fillMaxWidth(),
+                            leadingIcon = {
+                                Icon(Icons.Default.LockReset, contentDescription = null)
+                            },
+                            trailingIcon = {
+                                IconButton(onClick = { viewModel.handleIntent(SignUpContract.Intent.ToggleConfirmPasswordVisibility) }) {
+                                    Icon(
+                                        imageVector = if (state.isConfirmPasswordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                        contentDescription = null
+                                    )
+                                }
+                            },
+                            shape = RoundedCornerShape(8.dp),
+                            visualTransformation = if (state.isConfirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = if (state.isConfirmPasswordVisible) KeyboardType.Text else KeyboardType.Password,
+                                imeAction = ImeAction.Done
+                            ),
+                            singleLine = true,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                            )
                         )
-                    }
 
-                    Button(
-                        onClick = { viewModel.handleIntent(SignUpContract.Intent.SignUpClicked) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 20.dp)
-                            .height(56.dp),
-                        enabled = !state.isLoading,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = primaryContainerColor,
-                            contentColor = onPrimaryContainerColor
-                        ),
-                        shape = RoundedCornerShape(28.dp)
-                    ) {
-                        if (state.isLoading) {
-                            CircularProgressIndicator(color = onPrimaryContainerColor, modifier = Modifier.size(24.dp))
-                        } else {
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        // Sign Up Button
+                        Button(
+                            onClick = { viewModel.handleIntent(SignUpContract.Intent.SignUpClicked) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp),
+                            enabled = !state.isLoading,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            )
+                        ) {
+                            if (state.isLoading) {
+                                CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(24.dp))
+                            } else {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.btn_signup),
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Icon(Icons.Default.PersonAdd, contentDescription = null)
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        // Sign In Link
+                        Row(
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Text(
-                                text = stringResource(R.string.btn_create_account_caps),
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 1.25.sp
+                                text = stringResource(R.string.msg_has_account),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = stringResource(R.string.login_title),
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.clickable { onLoginClick() }
                             )
                         }
                     }
                 }
 
-                Row(
-                    modifier = Modifier
-                        .padding(top = 32.dp)
-                        .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.msg_has_account),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = onSurfaceVariantColor
-                    )
-                    TextButton(onClick = onLoginClick) {
-                        Text(
-                            text = stringResource(R.string.login_title),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = primaryColor,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
+                Spacer(modifier = Modifier.weight(1f))
+
+                // Footer
+                Text(
+                    text = stringResource(R.string.copyright_label),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                    modifier = Modifier.padding(bottom = 24.dp)
+                )
             }
         }
-    }
-}
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun SignUpInputField(
-    label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    placeholder: String,
-    modifier: Modifier = Modifier,
-    keyboardType: KeyboardType = KeyboardType.Text,
-    imeAction: ImeAction = ImeAction.Default,
-    onImeAction: () -> Unit = {},
-    visualTransformation: androidx.compose.ui.text.input.VisualTransformation = androidx.compose.ui.text.input.VisualTransformation.None,
-    backgroundColor: Color
-) {
-    Column(modifier = modifier) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 0.6.sp,
-            modifier = Modifier.padding(bottom = 4.dp)
-        )
-        TextField(
-            value = value,
-            onValueChange = onValueChange,
-            placeholder = { Text(placeholder, color = Color(0xFF707A6C).copy(alpha = 0.6f)) },
-            modifier = Modifier.fillMaxWidth(),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = backgroundColor,
-                focusedIndicatorColor = MaterialTheme.colorScheme.primary,
-                unfocusedIndicatorColor = MaterialTheme.colorScheme.outlineVariant,
-                cursorColor = MaterialTheme.colorScheme.primary,
-                focusedPlaceholderColor = Color(0xFF707A6C).copy(alpha = 0.6f),
-                unfocusedPlaceholderColor = Color(0xFF707A6C).copy(alpha = 0.6f)
-            ),
-            shape = RoundedCornerShape(12.dp),
-            keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onAny = { onImeAction() }),
-            visualTransformation = visualTransformation,
-            singleLine = true
-        )
     }
 }

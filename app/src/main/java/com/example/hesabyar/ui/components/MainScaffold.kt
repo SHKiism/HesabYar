@@ -28,7 +28,7 @@ fun MainScaffold(
     onAddTransactionClick: () -> Unit,
     onMenuClick: () -> Unit = {},
     title: String = stringResource(R.string.app_name),
-    showTopBar: Boolean = true,
+    showTopBar: Boolean = false,
     showBottomBar: Boolean = true,
     showFloatingActionButton: Boolean = true,
     snackbarHost: @Composable () -> Unit = {},
@@ -39,14 +39,14 @@ fun MainScaffold(
     },
     actions: @Composable RowScope.() -> Unit = {
         IconButton(onClick = onAddTransactionClick) {
-            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_transaction), tint = Color(0xFF0D631B))
+            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_transaction), tint = MaterialTheme.colorScheme.primary)
         }
         Box(
             modifier = Modifier
                 .padding(end = 16.dp)
                 .size(40.dp)
                 .clip(CircleShape)
-                .border(2.dp, Color(0xFF2E7D32), CircleShape)
+                .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
         ) {
             Icon(
                 Icons.Default.Person,
@@ -58,30 +58,11 @@ fun MainScaffold(
     content: @Composable (PaddingValues) -> Unit
 ) {
     Scaffold(
-        topBar = {
-            if (showTopBar) {
-                TopAppBar(
-                    title = {
-                        Text(
-                            title,
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF0D631B)
-                        )
-                    },
-                    navigationIcon = navigationIcon,
-                    actions = actions,
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color(0xFFF3FAFF)
-                    )
-                )
-            }
-        },
         snackbarHost = snackbarHost,
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar(
-                    containerColor = Color(0xFFDBF1FE),
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     tonalElevation = 8.dp
                 ) {
                     NavigationBarItem(
@@ -90,9 +71,11 @@ fun MainScaffold(
                         icon = { Icon(Icons.Default.Dashboard, contentDescription = null) },
                         label = { Text(stringResource(R.string.nav_dashboard)) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Color(0xFF2E7238),
-                            selectedTextColor = Color(0xFF2E7238),
-                            indicatorColor = Color(0xFFABF4AC)
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     )
                     NavigationBarItem(
@@ -101,9 +84,11 @@ fun MainScaffold(
                         icon = { Icon(Icons.AutoMirrored.Filled.ReceiptLong, contentDescription = null) },
                         label = { Text(stringResource(R.string.nav_history)) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Color(0xFF2E7238),
-                            selectedTextColor = Color(0xFF2E7238),
-                            indicatorColor = Color(0xFFABF4AC)
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     )
                     NavigationBarItem(
@@ -112,9 +97,11 @@ fun MainScaffold(
                         icon = { Icon(Icons.Default.Analytics, contentDescription = null) },
                         label = { Text(stringResource(R.string.nav_stats)) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Color(0xFF2E7238),
-                            selectedTextColor = Color(0xFF2E7238),
-                            indicatorColor = Color(0xFFABF4AC)
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     )
                     NavigationBarItem(
@@ -123,9 +110,11 @@ fun MainScaffold(
                         icon = { Icon(Icons.Default.Person, contentDescription = null) },
                         label = { Text(stringResource(R.string.nav_profile)) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Color(0xFF2E7238),
-                            selectedTextColor = Color(0xFF2E7238),
-                            indicatorColor = Color(0xFFABF4AC)
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     )
                 }
@@ -135,15 +124,15 @@ fun MainScaffold(
             if (showFloatingActionButton) {
                 FloatingActionButton(
                     onClick = onAddTransactionClick,
-                    containerColor = Color(0xFF0D631B),
-                    contentColor = Color.White,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_transaction))
                 }
             }
         },
-        containerColor = Color(0xFFF3FAFF),
+        containerColor = MaterialTheme.colorScheme.background,
         content = content
     )
 }

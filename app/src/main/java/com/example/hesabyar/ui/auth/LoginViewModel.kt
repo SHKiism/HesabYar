@@ -1,10 +1,13 @@
 package com.example.hesabyar.ui.auth
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.hesabyar.R
 import com.example.hesabyar.data.local.prefs.PreferenceManager
 import com.example.hesabyar.data.repository.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -16,6 +19,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val userRepository: UserRepository,
     private val preferenceManager: PreferenceManager
 ) : ViewModel() {
@@ -47,7 +51,7 @@ class LoginViewModel @Inject constructor(
 
         if (email.isBlank() || password.isBlank()) {
             viewModelScope.launch {
-                _effect.emit(LoginContract.Effect.ShowError("Please fill in all fields"))
+                _effect.emit(LoginContract.Effect.ShowError(context.getString(R.string.msg_fill_all_fields)))
             }
             return
         }
@@ -62,11 +66,11 @@ class LoginViewModel @Inject constructor(
                     preferenceManager.setLoggedInUserId(user.id)
                     _effect.emit(LoginContract.Effect.NavigateToDashboard)
                 } else {
-                    _effect.emit(LoginContract.Effect.ShowError("Invalid email or password"))
+                    _effect.emit(LoginContract.Effect.ShowError(context.getString(R.string.msg_invalid_credentials)))
                 }
             } catch (e: Exception) {
                 _state.value = _state.value.copy(isLoading = false)
-                _effect.emit(LoginContract.Effect.ShowError("Error: ${e.message ?: "Unknown error occurred"}"))
+                _effect.emit(LoginContract.Effect.ShowError(e.message ?: context.getString(R.string.msg_invalid_credentials)))
             }
         }
     }

@@ -14,10 +14,14 @@ import com.example.hesabyar.ui.auth.SignUpScreen
 import com.example.hesabyar.ui.auth.SignUpViewModel
 import com.example.hesabyar.ui.dashboard.DashboardScreen
 import com.example.hesabyar.ui.dashboard.DashboardViewModel
+import com.example.hesabyar.ui.history.HistoryContract
 import com.example.hesabyar.ui.history.HistoryScreen
 import com.example.hesabyar.ui.history.HistoryViewModel
+import com.example.hesabyar.ui.profile.EditProfileScreen
+import com.example.hesabyar.ui.profile.EditProfileViewModel
 import com.example.hesabyar.ui.profile.ProfileScreen
 import com.example.hesabyar.ui.profile.ProfileViewModel
+import com.example.hesabyar.ui.settings.AboutScreen
 import com.example.hesabyar.ui.settings.SettingsScreen
 import com.example.hesabyar.ui.settings.SettingsViewModel
 import com.example.hesabyar.ui.splash.SplashContract
@@ -36,10 +40,12 @@ import kotlinx.serialization.Serializable
 @Serializable object LoginRoute
 @Serializable object SignUpRoute
 @Serializable object DashboardRoute
-@Serializable object HistoryRoute
+@Serializable data class HistoryRoute(val categoryId: Long? = null)
 @Serializable object StatsRoute
 @Serializable object ProfileRoute
 @Serializable object SettingsRoute
+@Serializable object EditProfileRoute
+@Serializable object AboutRoute
 @Serializable data class AddTransactionRoute(val transactionId: Long? = null, val type: String? = null)
 @Serializable data class TransactionDetailRoute(val transactionId: Long)
 
@@ -106,7 +112,7 @@ fun HesabYarNavGraph(
                 viewModel = viewModel,
                 onAddTransaction = { type -> navController.navigate(AddTransactionRoute(type = type)) },
                 onNavigateToStats = { navController.navigate(StatsRoute) },
-                onNavigateToHistory = { navController.navigate(HistoryRoute) },
+                onNavigateToHistory = { navController.navigate(HistoryRoute()) },
                 onNavigateToProfile = { navController.navigate(ProfileRoute) },
                 onTransactionClick = { id ->
                     navController.navigate(TransactionDetailRoute(id))
@@ -114,8 +120,16 @@ fun HesabYarNavGraph(
             )
         }
 
-        composable<HistoryRoute> {
+        composable<HistoryRoute> { backStackEntry ->
+            val route: HistoryRoute = backStackEntry.toRoute()
             val viewModel: HistoryViewModel = hiltViewModel()
+
+            LaunchedEffect(route.categoryId) {
+                if (route.categoryId != null) {
+                    viewModel.handleIntent(HistoryContract.Intent.FilterSelected(route.categoryId))
+                }
+            }
+
             HistoryScreen(
                 viewModel = viewModel,
                 onDashboardClick = { navController.navigate(DashboardRoute) },
@@ -133,7 +147,7 @@ fun HesabYarNavGraph(
             StatsScreen(
                 viewModel = viewModel,
                 onDashboardClick = { navController.navigate(DashboardRoute) },
-                onHistoryClick = { navController.navigate(HistoryRoute) },
+                onHistoryClick = { navController.navigate(HistoryRoute()) },
                 onProfileClick = { navController.navigate(ProfileRoute) },
                 onAddTransaction = { navController.navigate(AddTransactionRoute()) }
             )
@@ -144,9 +158,10 @@ fun HesabYarNavGraph(
             ProfileScreen(
                 viewModel = viewModel,
                 onDashboardClick = { navController.navigate(DashboardRoute) },
-                onHistoryClick = { navController.navigate(HistoryRoute) },
+                onHistoryClick = { navController.navigate(HistoryRoute()) },
                 onStatsClick = { navController.navigate(StatsRoute) },
                 onSettingsClick = { navController.navigate(SettingsRoute) },
+                onEditProfileClick = { navController.navigate(EditProfileRoute) },
                 onLogoutClick = {
                     navController.navigate(LoginRoute) {
                         popUpTo(DashboardRoute) { inclusive = true }
@@ -161,11 +176,26 @@ fun HesabYarNavGraph(
             SettingsScreen(
                 viewModel = viewModel,
                 onBack = { navController.popBackStack() },
+                onAboutClick = { navController.navigate(AboutRoute) },
                 onLogoutClick = {
                     navController.navigate(LoginRoute) {
                         popUpTo(DashboardRoute) { inclusive = true }
                     }
                 }
+            )
+        }
+
+        composable<EditProfileRoute> {
+            val viewModel: EditProfileViewModel = hiltViewModel()
+            EditProfileScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable<AboutRoute> {
+            AboutScreen(
+                onBack = { navController.popBackStack() }
             )
         }
 
@@ -195,7 +225,10 @@ fun HesabYarNavGraph(
                 transactionId = route.transactionId,
                 viewModel = viewModel,
                 onBack = { navController.popBackStack() },
-                onEdit = { id -> navController.navigate(AddTransactionRoute(id)) }
+                onEdit = { id -> navController.navigate(AddTransactionRoute(id)) },
+                onCategoryClick = { categoryId ->
+                    navController.navigate(HistoryRoute(categoryId = categoryId))
+                }
             )
         }
     }

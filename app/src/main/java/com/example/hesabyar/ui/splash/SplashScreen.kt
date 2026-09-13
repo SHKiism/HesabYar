@@ -16,9 +16,11 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.hesabyar.R
 import com.example.hesabyar.ui.theme.Primary
 import com.example.hesabyar.ui.theme.SecondaryContainer
 
@@ -75,7 +77,7 @@ fun SplashScreen(viewModel: SplashViewModel) {
                     .size(120.dp)
                     .graphicsLayer { translationY = translateY.dp.toPx() },
                 shape = RoundedCornerShape(32.dp),
-                color = SecondaryContainer,
+                color = MaterialTheme.colorScheme.secondaryContainer,
                 tonalElevation = 4.dp
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -83,7 +85,7 @@ fun SplashScreen(viewModel: SplashViewModel) {
                         imageVector = Icons.Default.AccountBalanceWallet,
                         contentDescription = null,
                         modifier = Modifier.size(80.dp),
-                        tint = Primary
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
             }
@@ -91,13 +93,13 @@ fun SplashScreen(viewModel: SplashViewModel) {
             // Brand Name
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = "HesabYar",
+                    text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineLarge,
-                    color = Primary,
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "PERSONAL FINANCE ASSISTANT",
+                    text = stringResource(R.string.splash_subtitle),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     letterSpacing = 2.sp
@@ -119,13 +121,13 @@ fun SplashScreen(viewModel: SplashViewModel) {
                 modifier = Modifier
                     .width(150.dp)
                     .height(4.dp),
-                color = Primary,
+                color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
                 strokeCap = StrokeCap.Round
             )
 
             Text(
-                text = "Dependable & Transparent",
+                text = stringResource(R.string.splash_footer),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
             )

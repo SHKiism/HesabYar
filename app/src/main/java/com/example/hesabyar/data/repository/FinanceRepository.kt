@@ -28,6 +28,7 @@ class FinanceRepository @Inject constructor(
     suspend fun updateTransaction(transaction: Transaction) = transactionDao.update(transaction)
     suspend fun deleteTransaction(transaction: Transaction) = transactionDao.delete(transaction)
     suspend fun getTransactionById(id: Long, userId: Long) = transactionDao.getTransactionById(id, userId)
+    fun getTransactionByIdFlow(id: Long, userId: Long): Flow<Transaction?> = transactionDao.getTransactionByIdFlow(id, userId)
 
     fun getTotalIncome(userId: Long, startOfMonth: Long): Flow<Long?> = transactionDao.getTotalIncome(userId, startOfMonth)
     fun getTotalExpense(userId: Long, startOfMonth: Long): Flow<Long?> = transactionDao.getTotalExpense(userId, startOfMonth)

@@ -19,5 +19,6 @@ class LoginContract {
     sealed class Effect {
         object NavigateToDashboard : Effect()
         data class ShowError(val message: String) : Effect()
+        data class ShowInfo(val message: String) : Effect()
     }
 }

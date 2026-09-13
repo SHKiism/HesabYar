@@ -51,6 +51,7 @@
     <!-- Profile -->
     <string name="label_account_tier_caps">ACCOUNT TIER</string>
     <string name="label_member_since_caps">MEMBER SINCE</string>
+    <string name="account_tier_standard">Standard</string>
     <string name="label_preferences_caps">PREFERENCES</string>
     <string name="title_account_settings">Account Settings</string>
     <string name="subtitle_account_settings">Personal info &amp; preferences</string>
@@ -59,8 +60,8 @@
     <string name="title_privacy">Privacy</string>
     <string name="subtitle_privacy">Security &amp; data exports</string>
     <string name="title_currency">Currency</string>
-    <string name="subtitle_currency">Current: IRR (Toman)</string>
-    <string name="app_version_label">HesabYar v2.4.1</string>
+    <string name="subtitle_currency">Current: IRR (Rial)</string>
+    <string name="app_version_label">HesabYar v%1$s</string>
     <string name="edit_profile_label">Edit Profile</string>
 
     <!-- Settings -->
@@ -75,8 +76,8 @@
     <string name="label_select_theme">Select Theme</string>
     <string name="label_currency">Currency</string>
     <string name="desc_currency">Primary display currency</string>
-    <string name="currency_value_usd">Toman (تومان)</string>
-    <string name="currency_symbol">Toman</string>
+    <string name="currency_value_usd">Rial (ریال)</string>
+    <string name="currency_symbol">Rial</string>
     <string name="label_language">Language</string>
     <string name="lang_persian">Persian</string>
     <string name="lang_english">English</string>
@@ -88,9 +89,9 @@
     <string name="desc_change_password">Last changed 3 months ago</string>
     <string name="section_about_app">About App</string>
     <string name="label_version">Version</string>
-    <string name="label_help_center">Help Center</string>
-    <string name="label_privacy_policy">Privacy Policy</string>
-    <string name="footer_text">Human-centric finance management.</string>
+    <string name="developer_title">Developer</string>
+    <string name="developer_name">Fatemeh Malek Jafarian</string>
+    <string name="footer_text">Developer: Fatemeh Malek Jafarian</string>
     <string name="stress_free_finance">STRESS-FREE FINANCE</string>
 
     <!-- General Actions -->
@@ -126,6 +127,9 @@
     <string name="label_confirm_password">Confirm Password</string>
     <string name="label_confirm_caps">CONFIRM</string>
     <string name="label_forgot_password">Forgot Password?</string>
+    <string name="msg_enter_email_first">Please enter your email address first.</string>
+    <string name="msg_forgot_password_sent">Password reset link has been sent to your email.</string>
+    <string name="msg_user_not_found">No account found with this email address.</string>
     <string name="label_or_continue_with">OR CONTINUE WITH</string>
     <string name="label_google">Google</string>
     <string name="label_facebook">Facebook</string>
@@ -134,6 +138,24 @@
     <string name="btn_create_account_caps">CREATE ACCOUNT</string>
     <string name="msg_no_account">Don\'t have an account? </string>
     <string name="msg_has_account">Already have an account? </string>
+    <string name="msg_side_menu_coming_soon">Side menu coming soon!</string>
+    <string name="msg_edit_profile_coming_soon">Edit Profile coming soon!</string>
+    <string name="msg_fill_all_fields">Please fill in all fields.</string>
+    <string name="msg_invalid_credentials">Invalid email or password.</string>
+    <string name="msg_passwords_do_not_match">Passwords do not match.</string>
+    <string name="msg_user_exists">User with this email already exists.</string>
+    <string name="msg_registration_failed">Registration failed</string>
+    <string name="msg_failed_load_settings">Failed to load settings</string>
+    <string name="msg_failed_update_theme">Failed to update theme.</string>
+    <string name="msg_failed_change_language">Failed to change language.</string>
+    <string name="msg_logout_failed">Logout failed</string>
+    <string name="msg_profile_updated">Profile updated successfully.</string>
+    <string name="btn_save_changes">SAVE CHANGES</string>
+    <string name="label_new_password">NEW PASSWORD (OPTIONAL)</string>
+    <string name="title_confirm_delete">Delete Transaction</string>
+    <string name="msg_confirm_delete">Are you sure you want to delete this transaction?</string>
+    <string name="splash_subtitle">PERSONAL FINANCE ASSISTANT</string>
+    <string name="splash_footer">Dependable &amp; Transparent</string>
     <string name="copyright_label">© 2024 HesabYar Financial. All rights reserved.</string>
 
     <!-- Transactions -->
@@ -165,4 +187,21 @@
     <string name="label_edit_caps">EDIT</string>
     <string name="label_delete_caps">DELETE</string>
     <string name="action_share">Share</string>
+
+    <!-- Change Password & About -->
+    <string name="label_current_password">Current Password</string>
+    <string name="msg_current_password_incorrect">Current password is incorrect.</string>
+    <string name="msg_new_password_empty">New password cannot be empty.</string>
+    <string name="msg_password_changed_success">Password changed successfully.</string>
+    <string name="btn_change_password">Change Password</string>
+    <string name="about_app_description">HesabYar is a simple and smart personal finance assistant designed to help you track income, expenses, and analyze your financial activity offline and securely.</string>
+    <string name="about_feature_1">Quick &amp; easy income/expense tracking</string>
+    <string name="about_feature_2">Jalali calendar &amp; comprehensive stats</string>
+    <string name="about_feature_3">100% offline, private and secure</string>
+
+    <!-- Share Template -->
+    <string name="share_transaction_date">Transaction Date: %1$s</string>
+    <string name="share_category">Category: %1$s</string>
+    <string name="share_amount">Amount: %1$s %2$s</string>
+    <string name="share_details">Details: %1$s</string>
 </resources>

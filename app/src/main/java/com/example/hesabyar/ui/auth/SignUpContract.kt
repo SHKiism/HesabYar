@@ -6,6 +6,8 @@ class SignUpContract {
         data class EmailChanged(val email: String) : Intent()
         data class PasswordChanged(val password: String) : Intent()
         data class ConfirmPasswordChanged(val confirmPassword: String) : Intent()
+        object TogglePasswordVisibility : Intent()
+        object ToggleConfirmPasswordVisibility : Intent()
         object SignUpClicked : Intent()
     }
 
@@ -14,6 +16,8 @@ class SignUpContract {
         val email: String = "",
         val password: String = "",
         val confirmPassword: String = "",
+        val isPasswordVisible: Boolean = false,
+        val isConfirmPasswordVisible: Boolean = false,
         val isLoading: Boolean = false,
         val error: String? = null
     )

@@ -9,8 +9,7 @@ class ProfileContract {
     data class State(
         val userName: String = "",
         val userEmail: String = "",
-        val accountTier: String = "Premium",
-        val memberSince: String = "Jan 2024",
+        val memberSince: String = "",
         val isLoading: Boolean = false
     )
 

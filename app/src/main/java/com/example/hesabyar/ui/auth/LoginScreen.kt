@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -44,6 +43,9 @@ fun LoginScreen(
             when (effect) {
                 is LoginContract.Effect.NavigateToDashboard -> onLoginSuccess()
                 is LoginContract.Effect.ShowError -> {
+                    snackbarHostState.showSnackbar(effect.message)
+                }
+                is LoginContract.Effect.ShowInfo -> {
                     snackbarHostState.showSnackbar(effect.message)
                 }
             }
@@ -94,7 +96,7 @@ fun LoginScreen(
                     .wrapContentHeight()
                     .padding(vertical = 32.dp),
                 shape = RoundedCornerShape(16.dp),
-                color = Color.White,
+                color = MaterialTheme.colorScheme.surface,
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
                 shadowElevation = 2.dp
             ) {
@@ -166,30 +168,22 @@ fun LoginScreen(
                         trailingIcon = {
                             IconButton(onClick = { viewModel.handleIntent(LoginContract.Intent.TogglePasswordVisibility) }) {
                                 Icon(
-                                    imageVector = if (state.isPasswordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                                    imageVector = if (state.isPasswordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                                     contentDescription = null
                                 )
                             }
                         },
                         shape = RoundedCornerShape(8.dp),
                         visualTransformation = if (state.isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = if (state.isPasswordVisible) KeyboardType.Text else KeyboardType.Password,
+                            imeAction = ImeAction.Done
+                        ),
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                             unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                         )
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = stringResource(R.string.label_forgot_password),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .align(Alignment.End)
-                            .clickable { /* Handle forgot password */ }
                     )
 
                     Spacer(modifier = Modifier.height(24.dp))
@@ -223,43 +217,7 @@ fun LoginScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(32.dp))
-
-                    // Social Login Divider
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        HorizontalDivider(modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
-                        Text(
-                            text = stringResource(R.string.label_or_continue_with),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 16.dp)
-                        )
-                        HorizontalDivider(modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
-                    }
-
                     Spacer(modifier = Modifier.height(24.dp))
-
-                    // Social Buttons
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        SocialButton(
-                            text = stringResource(R.string.label_google),
-                            icon = Icons.Default.GTranslate,
-                            modifier = Modifier.weight(1f)
-                        )
-                        SocialButton(
-                            text = stringResource(R.string.label_facebook),
-                            icon = Icons.Default.Face,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(32.dp))
 
                     // Sign Up Link
                     Row(
@@ -293,30 +251,4 @@ fun LoginScreen(
         }
     }
 }
-}
-
-@Composable
-fun SocialButton(
-    text: String,
-    icon: ImageVector,
-    modifier: Modifier = Modifier
-) {
-    OutlinedButton(
-        onClick = { /* Handle social login */ },
-        modifier = modifier.height(48.dp),
-        shape = RoundedCornerShape(8.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.onSurface
-        )
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(20.dp))
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(text = text, style = MaterialTheme.typography.labelLarge)
-        }
-    }
 }

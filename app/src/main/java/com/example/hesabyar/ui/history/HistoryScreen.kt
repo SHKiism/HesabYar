@@ -47,6 +47,8 @@ fun HistoryScreen(
         }
     }
 
+    val sideMenuMsg = stringResource(R.string.msg_side_menu_coming_soon)
+
     MainScaffold(
         currentScreen = "history",
         onDashboardClick = onDashboardClick,
@@ -56,7 +58,7 @@ fun HistoryScreen(
         onAddTransactionClick = onAddTransaction,
         onMenuClick = {
             scope.launch {
-                snackbarHostState.showSnackbar("Side menu coming soon!")
+                snackbarHostState.showSnackbar(sideMenuMsg)
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -98,23 +100,25 @@ fun HistoryContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            placeholder = { Text(stringResource(R.string.search_placeholder), color = Color(0xFF707A6C)) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color(0xFF0D631B)) },
+            placeholder = { Text(stringResource(R.string.search_placeholder), color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
             trailingIcon = {
                 if (state.searchQuery.isNotEmpty()) {
                     IconButton(onClick = { onSearchQueryChange("") }) {
-                        Icon(Icons.Default.Close, contentDescription = "Clear", tint = Color(0xFF707A6C))
+                        Icon(Icons.Default.Close, contentDescription = "Clear", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             },
             shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                unfocusedContainerColor = Color(0xFFDBF1FE),
-                focusedContainerColor = Color.White,
-                unfocusedBorderColor = Color.Transparent,
-                focusedBorderColor = Color(0xFF0D631B),
-                focusedPlaceholderColor = Color(0xFF707A6C).copy(alpha = 0.6f),
-                unfocusedPlaceholderColor = Color(0xFF707A6C).copy(alpha = 0.6f)
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface
             ),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             singleLine = true
@@ -138,7 +142,7 @@ fun HistoryContent(
                 FilterChip(
                     selected = state.selectedCategoryId == category.id,
                     onClick = { onCategorySelect(category.id) },
-                    label = { Text(category.name) },
+                    label = { Text(category.getLocalizedName()) },
                     shape = RoundedCornerShape(24.dp)
                 )
             }
@@ -153,11 +157,11 @@ fun HistoryContent(
         } else if (state.transactions.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(R.string.no_transactions_found), color = Color(0xFF40493D))
+                    Text(stringResource(R.string.no_transactions_found), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(
                         onClick = { onAddTransaction() },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0D631B))
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
@@ -204,8 +208,9 @@ fun TransactionHistoryListItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        color = Color(0xFFE6F6FF),
-        shape = RoundedCornerShape(16.dp)
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -213,14 +218,14 @@ fun TransactionHistoryListItem(
         ) {
             Surface(
                 modifier = Modifier.size(48.dp),
-                color = if (isExpense) Color(0xFFABF4AC) else Color(0xFFCCEACD),
+                color = if (isExpense) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer,
                 shape = CircleShape
             ) {
                 Icon(
                     if (isExpense) Icons.Default.ShoppingCart else Icons.Default.Payments,
                     contentDescription = null,
                     modifier = Modifier.padding(12.dp),
-                    tint = Color(0xFF071E27)
+                    tint = if (isExpense) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
             Spacer(modifier = Modifier.width(16.dp))
@@ -229,12 +234,12 @@ fun TransactionHistoryListItem(
                     title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF071E27)
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.labelMedium,
-                    color = Color(0xFF40493D)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
@@ -242,11 +247,11 @@ fun TransactionHistoryListItem(
                     amount,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = if (isExpense) Color(0xFFBA1A1A) else Color(0xFF286B33)
+                    color = if (isExpense) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                 )
                 Box {
                     IconButton(onClick = { showMenu = true }, modifier = Modifier.size(24.dp)) {
-                        Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.see_all), tint = Color(0xFF707A6C))
+                        Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.see_all), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     DropdownMenu(
                         expanded = showMenu,
@@ -268,8 +273,8 @@ fun TransactionHistoryListItem(
                             },
                             leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
                             colors = MenuDefaults.itemColors(
-                                textColor = Color.Red,
-                                leadingIconColor = Color.Red
+                                textColor = MaterialTheme.colorScheme.error,
+                                leadingIconColor = MaterialTheme.colorScheme.error
                             )
                         )
                     }

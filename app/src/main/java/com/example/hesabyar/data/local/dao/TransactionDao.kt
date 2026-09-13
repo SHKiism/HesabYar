@@ -31,6 +31,9 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE id = :id AND userId = :userId")
     suspend fun getTransactionById(id: Long, userId: Long): Transaction?
 
+    @Query("SELECT * FROM transactions WHERE id = :id AND userId = :userId")
+    fun getTransactionByIdFlow(id: Long, userId: Long): Flow<Transaction?>
+
     @Query("SELECT SUM(amount) FROM transactions WHERE userId = :userId AND type = 'Income' AND date >= :startOfMonth")
     fun getTotalIncome(userId: Long, startOfMonth: Long): Flow<Long?>
 
